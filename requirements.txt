@@ -15,7 +15,7 @@ lightgbm>=4.0
 xgboost>=2.0
 statsmodels>=0.14
 scipy>=1.11
-pandas>=2.2
+pandas>=2.2,<3        # tested on 2.3; pandas 3 changes string and copy semantics
 numpy>=1.26
 
 # app
