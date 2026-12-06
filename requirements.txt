@@ -1,0 +1,26 @@
+# Streamlit Community Cloud: choose Python 3.12 under "Advanced settings" when deploying.
+# CPU-only PyTorch: the default PyPI build bundles ~2 GB of CUDA libraries the free tier can't use.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+
+# Nixtla
+statsforecast>=2.1
+mlforecast>=1.1
+neuralforecast>=3.4
+utilsforecast>=0.2.17
+
+# models, stats, data
+scikit-learn>=1.5
+lightgbm>=4.0
+xgboost>=2.0
+statsmodels>=0.14
+scipy>=1.11
+pandas>=2.2
+numpy>=1.26
+
+# app
+streamlit>=1.45
+plotly>=5.20
+
+# optional: "Explain with Claude" (only used when ANTHROPIC_API_KEY is set in Streamlit secrets)
+anthropic>=0.40

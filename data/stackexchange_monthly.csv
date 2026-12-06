@@ -1,0 +1,819 @@
+site,month,questions
+Mathematics,2010-08-01,575
+Mathematics,2010-09-01,564
+Mathematics,2010-10-01,838
+Mathematics,2010-11-01,1195
+Mathematics,2010-12-01,1074
+Mathematics,2011-01-01,1168
+Mathematics,2011-02-01,1479
+Mathematics,2011-03-01,1887
+Mathematics,2011-04-01,1978
+Mathematics,2011-05-01,2058
+Mathematics,2011-06-01,1931
+Mathematics,2011-07-01,1845
+Mathematics,2011-08-01,2069
+Mathematics,2011-09-01,2707
+Mathematics,2011-10-01,3059
+Mathematics,2011-11-01,3366
+Mathematics,2011-12-01,2842
+Mathematics,2012-01-01,3070
+Mathematics,2012-02-01,3742
+Mathematics,2012-03-01,4022
+Mathematics,2012-04-01,4307
+Mathematics,2012-05-01,4649
+Mathematics,2012-06-01,4353
+Mathematics,2012-07-01,4017
+Mathematics,2012-08-01,3963
+Mathematics,2012-09-01,4911
+Mathematics,2012-10-01,6758
+Mathematics,2012-11-01,7319
+Mathematics,2012-12-01,6858
+Mathematics,2013-01-01,7277
+Mathematics,2013-02-01,8332
+Mathematics,2013-03-01,9783
+Mathematics,2013-04-01,10266
+Mathematics,2013-05-01,10310
+Mathematics,2013-06-01,8383
+Mathematics,2013-07-01,7851
+Mathematics,2013-08-01,8090
+Mathematics,2013-09-01,9968
+Mathematics,2013-10-01,12355
+Mathematics,2013-11-01,12962
+Mathematics,2013-12-01,11781
+Mathematics,2014-01-01,11342
+Mathematics,2014-02-01,11694
+Mathematics,2014-03-01,13099
+Mathematics,2014-04-01,13991
+Mathematics,2014-05-01,13010
+Mathematics,2014-06-01,10986
+Mathematics,2014-07-01,9761
+Mathematics,2014-08-01,9610
+Mathematics,2014-09-01,12155
+Mathematics,2014-10-01,15168
+Mathematics,2014-11-01,14761
+Mathematics,2014-12-01,13122
+Mathematics,2015-01-01,13360
+Mathematics,2015-02-01,13337
+Mathematics,2015-03-01,14898
+Mathematics,2015-04-01,14694
+Mathematics,2015-05-01,14881
+Mathematics,2015-06-01,12463
+Mathematics,2015-07-01,11373
+Mathematics,2015-08-01,11195
+Mathematics,2015-09-01,13680
+Mathematics,2015-10-01,16135
+Mathematics,2015-11-01,15747
+Mathematics,2015-12-01,13843
+Mathematics,2016-01-01,13228
+Mathematics,2016-02-01,13926
+Mathematics,2016-03-01,15001
+Mathematics,2016-04-01,14880
+Mathematics,2016-05-01,14299
+Mathematics,2016-06-01,12335
+Mathematics,2016-07-01,10467
+Mathematics,2016-08-01,10592
+Mathematics,2016-09-01,12921
+Mathematics,2016-10-01,15183
+Mathematics,2016-11-01,14888
+Mathematics,2016-12-01,13304
+Mathematics,2017-01-01,14591
+Mathematics,2017-02-01,14483
+Mathematics,2017-03-01,15852
+Mathematics,2017-04-01,15830
+Mathematics,2017-05-01,15653
+Mathematics,2017-06-01,12761
+Mathematics,2017-07-01,11178
+Mathematics,2017-08-01,11251
+Mathematics,2017-09-01,13016
+Mathematics,2017-10-01,15780
+Mathematics,2017-11-01,15709
+Mathematics,2017-12-01,13615
+Mathematics,2018-01-01,14210
+Mathematics,2018-02-01,13256
+Mathematics,2018-03-01,14311
+Mathematics,2018-04-01,14844
+Mathematics,2018-05-01,14411
+Mathematics,2018-06-01,11313
+Mathematics,2018-07-01,10031
+Mathematics,2018-08-01,10684
+Mathematics,2018-09-01,11911
+Mathematics,2018-10-01,14312
+Mathematics,2018-11-01,13869
+Mathematics,2018-12-01,11748
+Mathematics,2019-01-01,12608
+Mathematics,2019-02-01,11923
+Mathematics,2019-03-01,13267
+Mathematics,2019-04-01,12985
+Mathematics,2019-05-01,13099
+Mathematics,2019-06-01,11068
+Mathematics,2019-07-01,10303
+Mathematics,2019-08-01,10245
+Mathematics,2019-09-01,11582
+Mathematics,2019-10-01,13974
+Mathematics,2019-11-01,13946
+Mathematics,2019-12-01,12541
+Mathematics,2020-01-01,12621
+Mathematics,2020-02-01,11996
+Mathematics,2020-03-01,13179
+Mathematics,2020-04-01,15825
+Mathematics,2020-05-01,15740
+Mathematics,2020-06-01,13668
+Mathematics,2020-07-01,11871
+Mathematics,2020-08-01,11460
+Mathematics,2020-09-01,12202
+Mathematics,2020-10-01,13793
+Mathematics,2020-11-01,13400
+Mathematics,2020-12-01,12946
+Mathematics,2021-01-01,13175
+Mathematics,2021-02-01,11990
+Mathematics,2021-03-01,13351
+Mathematics,2021-04-01,12478
+Mathematics,2021-05-01,11417
+Mathematics,2021-06-01,9360
+Mathematics,2021-07-01,8007
+Mathematics,2021-08-01,8057
+Mathematics,2021-09-01,8584
+Mathematics,2021-10-01,9633
+Mathematics,2021-11-01,9495
+Mathematics,2021-12-01,8355
+Mathematics,2022-01-01,8773
+Mathematics,2022-02-01,7711
+Mathematics,2022-03-01,8200
+Mathematics,2022-04-01,7910
+Mathematics,2022-05-01,8094
+Mathematics,2022-06-01,7391
+Mathematics,2022-07-01,6917
+Mathematics,2022-08-01,6568
+Mathematics,2022-09-01,6823
+Mathematics,2022-10-01,8201
+Mathematics,2022-11-01,7624
+Mathematics,2022-12-01,6756
+Mathematics,2023-01-01,7149
+Mathematics,2023-02-01,6367
+Mathematics,2023-03-01,7300
+Mathematics,2023-04-01,6708
+Mathematics,2023-05-01,7131
+Mathematics,2023-06-01,6198
+Mathematics,2023-07-01,6012
+Mathematics,2023-08-01,5544
+Mathematics,2023-09-01,5783
+Mathematics,2023-10-01,6774
+Mathematics,2023-11-01,6836
+Mathematics,2023-12-01,5912
+Mathematics,2024-01-01,5964
+Mathematics,2024-02-01,5808
+Mathematics,2024-03-01,5776
+Mathematics,2024-04-01,5670
+Mathematics,2024-05-01,5670
+Mathematics,2024-06-01,4780
+Mathematics,2024-07-01,4242
+Mathematics,2024-08-01,4075
+Mathematics,2024-09-01,4087
+Mathematics,2024-10-01,4507
+Mathematics,2024-11-01,4036
+Mathematics,2024-12-01,3741
+Mathematics,2025-01-01,3727
+Mathematics,2025-02-01,3020
+Mathematics,2025-03-01,3233
+Mathematics,2025-04-01,2636
+Mathematics,2025-05-01,2541
+Mathematics,2025-06-01,2287
+Mathematics,2025-07-01,2095
+Mathematics,2025-08-01,1920
+Mathematics,2025-09-01,1737
+Mathematics,2025-10-01,1937
+Mathematics,2025-11-01,1743
+Mathematics,2025-12-01,1493
+Mathematics,2026-01-01,1475
+Mathematics,2026-02-01,1314
+Mathematics,2026-03-01,1277
+Mathematics,2026-04-01,1230
+Mathematics,2026-05-01,1113
+Mathematics,2026-06-01,976
+Mathematics,2026-07-01,927
+Mathematics,2026-08-01,654
+Mathematics,2026-09-01,650
+Mathematics,2026-10-01,637
+Mathematics,2026-11-01,500
+MathOverflow,2009-10-01,773
+MathOverflow,2009-11-01,722
+MathOverflow,2009-12-01,653
+MathOverflow,2010-01-01,804
+MathOverflow,2010-02-01,759
+MathOverflow,2010-03-01,849
+MathOverflow,2010-04-01,845
+MathOverflow,2010-05-01,906
+MathOverflow,2010-06-01,878
+MathOverflow,2010-07-01,1013
+MathOverflow,2010-08-01,883
+MathOverflow,2010-09-01,914
+MathOverflow,2010-10-01,1027
+MathOverflow,2010-11-01,944
+MathOverflow,2010-12-01,797
+MathOverflow,2011-01-01,854
+MathOverflow,2011-02-01,858
+MathOverflow,2011-03-01,1004
+MathOverflow,2011-04-01,928
+MathOverflow,2011-05-01,881
+MathOverflow,2011-06-01,850
+MathOverflow,2011-07-01,846
+MathOverflow,2011-08-01,809
+MathOverflow,2011-09-01,838
+MathOverflow,2011-10-01,888
+MathOverflow,2011-11-01,859
+MathOverflow,2011-12-01,713
+MathOverflow,2012-01-01,814
+MathOverflow,2012-02-01,938
+MathOverflow,2012-03-01,944
+MathOverflow,2012-04-01,895
+MathOverflow,2012-05-01,931
+MathOverflow,2012-06-01,808
+MathOverflow,2012-07-01,844
+MathOverflow,2012-08-01,791
+MathOverflow,2012-09-01,814
+MathOverflow,2012-10-01,855
+MathOverflow,2012-11-01,995
+MathOverflow,2012-12-01,872
+MathOverflow,2013-01-01,914
+MathOverflow,2013-02-01,930
+MathOverflow,2013-03-01,948
+MathOverflow,2013-04-01,1071
+MathOverflow,2013-05-01,1097
+MathOverflow,2013-06-01,982
+MathOverflow,2013-07-01,917
+MathOverflow,2013-08-01,844
+MathOverflow,2013-09-01,872
+MathOverflow,2013-10-01,943
+MathOverflow,2013-11-01,926
+MathOverflow,2013-12-01,838
+MathOverflow,2014-01-01,972
+MathOverflow,2014-02-01,887
+MathOverflow,2014-03-01,998
+MathOverflow,2014-04-01,926
+MathOverflow,2014-05-01,960
+MathOverflow,2014-06-01,784
+MathOverflow,2014-07-01,879
+MathOverflow,2014-08-01,790
+MathOverflow,2014-09-01,805
+MathOverflow,2014-10-01,887
+MathOverflow,2014-11-01,847
+MathOverflow,2014-12-01,807
+MathOverflow,2015-01-01,884
+MathOverflow,2015-02-01,805
+MathOverflow,2015-03-01,1002
+MathOverflow,2015-04-01,936
+MathOverflow,2015-05-01,916
+MathOverflow,2015-06-01,814
+MathOverflow,2015-07-01,789
+MathOverflow,2015-08-01,821
+MathOverflow,2015-09-01,923
+MathOverflow,2015-10-01,960
+MathOverflow,2015-11-01,897
+MathOverflow,2015-12-01,784
+MathOverflow,2016-01-01,829
+MathOverflow,2016-02-01,855
+MathOverflow,2016-03-01,883
+MathOverflow,2016-04-01,979
+MathOverflow,2016-05-01,841
+MathOverflow,2016-06-01,838
+MathOverflow,2016-07-01,771
+MathOverflow,2016-08-01,829
+MathOverflow,2016-09-01,843
+MathOverflow,2016-10-01,857
+MathOverflow,2016-11-01,889
+MathOverflow,2016-12-01,855
+MathOverflow,2017-01-01,914
+MathOverflow,2017-02-01,865
+MathOverflow,2017-03-01,1019
+MathOverflow,2017-04-01,914
+MathOverflow,2017-05-01,839
+MathOverflow,2017-06-01,794
+MathOverflow,2017-07-01,833
+MathOverflow,2017-08-01,889
+MathOverflow,2017-09-01,852
+MathOverflow,2017-10-01,907
+MathOverflow,2017-11-01,904
+MathOverflow,2017-12-01,816
+MathOverflow,2018-01-01,830
+MathOverflow,2018-02-01,843
+MathOverflow,2018-03-01,968
+MathOverflow,2018-04-01,886
+MathOverflow,2018-05-01,974
+MathOverflow,2018-06-01,895
+MathOverflow,2018-07-01,877
+MathOverflow,2018-08-01,824
+MathOverflow,2018-09-01,795
+MathOverflow,2018-10-01,947
+MathOverflow,2018-11-01,872
+MathOverflow,2018-12-01,822
+MathOverflow,2019-01-01,898
+MathOverflow,2019-02-01,868
+MathOverflow,2019-03-01,930
+MathOverflow,2019-04-01,1013
+MathOverflow,2019-05-01,1063
+MathOverflow,2019-06-01,858
+MathOverflow,2019-07-01,876
+MathOverflow,2019-08-01,891
+MathOverflow,2019-09-01,828
+MathOverflow,2019-10-01,813
+MathOverflow,2019-11-01,906
+MathOverflow,2019-12-01,774
+MathOverflow,2020-01-01,825
+MathOverflow,2020-02-01,852
+MathOverflow,2020-03-01,895
+MathOverflow,2020-04-01,1016
+MathOverflow,2020-05-01,1041
+MathOverflow,2020-06-01,1047
+MathOverflow,2020-07-01,1022
+MathOverflow,2020-08-01,986
+MathOverflow,2020-09-01,946
+MathOverflow,2020-10-01,928
+MathOverflow,2020-11-01,929
+MathOverflow,2020-12-01,840
+MathOverflow,2021-01-01,967
+MathOverflow,2021-02-01,939
+MathOverflow,2021-03-01,1099
+MathOverflow,2021-04-01,1025
+MathOverflow,2021-05-01,1030
+MathOverflow,2021-06-01,916
+MathOverflow,2021-07-01,862
+MathOverflow,2021-08-01,859
+MathOverflow,2021-09-01,922
+MathOverflow,2021-10-01,853
+MathOverflow,2021-11-01,867
+MathOverflow,2021-12-01,847
+MathOverflow,2022-01-01,843
+MathOverflow,2022-02-01,793
+MathOverflow,2022-03-01,866
+MathOverflow,2022-04-01,832
+MathOverflow,2022-05-01,912
+MathOverflow,2022-06-01,815
+MathOverflow,2022-07-01,745
+MathOverflow,2022-08-01,787
+MathOverflow,2022-09-01,819
+MathOverflow,2022-10-01,845
+MathOverflow,2022-11-01,760
+MathOverflow,2022-12-01,758
+MathOverflow,2023-01-01,813
+MathOverflow,2023-02-01,768
+MathOverflow,2023-03-01,816
+MathOverflow,2023-04-01,767
+MathOverflow,2023-05-01,871
+MathOverflow,2023-06-01,799
+MathOverflow,2023-07-01,790
+MathOverflow,2023-08-01,751
+MathOverflow,2023-09-01,741
+MathOverflow,2023-10-01,751
+MathOverflow,2023-11-01,753
+MathOverflow,2023-12-01,729
+MathOverflow,2024-01-01,727
+MathOverflow,2024-02-01,742
+MathOverflow,2024-03-01,761
+MathOverflow,2024-04-01,767
+MathOverflow,2024-05-01,797
+MathOverflow,2024-06-01,678
+MathOverflow,2024-07-01,715
+MathOverflow,2024-08-01,721
+MathOverflow,2024-09-01,733
+MathOverflow,2024-10-01,706
+MathOverflow,2024-11-01,677
+MathOverflow,2024-12-01,688
+MathOverflow,2025-01-01,704
+MathOverflow,2025-02-01,664
+MathOverflow,2025-03-01,667
+MathOverflow,2025-04-01,618
+MathOverflow,2025-05-01,626
+MathOverflow,2025-06-01,579
+MathOverflow,2025-07-01,560
+MathOverflow,2025-08-01,449
+MathOverflow,2025-09-01,441
+MathOverflow,2025-10-01,510
+MathOverflow,2025-11-01,499
+MathOverflow,2025-12-01,418
+MathOverflow,2026-01-01,459
+MathOverflow,2026-02-01,367
+MathOverflow,2026-03-01,389
+MathOverflow,2026-04-01,413
+MathOverflow,2026-05-01,390
+MathOverflow,2026-06-01,326
+MathOverflow,2026-07-01,312
+MathOverflow,2026-08-01,298
+MathOverflow,2026-09-01,264
+MathOverflow,2026-10-01,281
+MathOverflow,2026-11-01,237
+Cross Validated,2010-08-01,271
+Cross Validated,2010-09-01,222
+Cross Validated,2010-10-01,238
+Cross Validated,2010-11-01,270
+Cross Validated,2010-12-01,234
+Cross Validated,2011-01-01,268
+Cross Validated,2011-02-01,313
+Cross Validated,2011-03-01,425
+Cross Validated,2011-04-01,403
+Cross Validated,2011-05-01,407
+Cross Validated,2011-06-01,393
+Cross Validated,2011-07-01,434
+Cross Validated,2011-08-01,445
+Cross Validated,2011-09-01,418
+Cross Validated,2011-10-01,513
+Cross Validated,2011-11-01,500
+Cross Validated,2011-12-01,400
+Cross Validated,2012-01-01,541
+Cross Validated,2012-02-01,634
+Cross Validated,2012-03-01,612
+Cross Validated,2012-04-01,648
+Cross Validated,2012-05-01,669
+Cross Validated,2012-06-01,645
+Cross Validated,2012-07-01,703
+Cross Validated,2012-08-01,704
+Cross Validated,2012-09-01,659
+Cross Validated,2012-10-01,807
+Cross Validated,2012-11-01,809
+Cross Validated,2012-12-01,737
+Cross Validated,2013-01-01,820
+Cross Validated,2013-02-01,745
+Cross Validated,2013-03-01,953
+Cross Validated,2013-04-01,1018
+Cross Validated,2013-05-01,1072
+Cross Validated,2013-06-01,854
+Cross Validated,2013-07-01,1148
+Cross Validated,2013-08-01,975
+Cross Validated,2013-09-01,940
+Cross Validated,2013-10-01,1018
+Cross Validated,2013-11-01,1033
+Cross Validated,2013-12-01,908
+Cross Validated,2014-01-01,1142
+Cross Validated,2014-02-01,1244
+Cross Validated,2014-03-01,1378
+Cross Validated,2014-04-01,1388
+Cross Validated,2014-05-01,1390
+Cross Validated,2014-06-01,1324
+Cross Validated,2014-07-01,1408
+Cross Validated,2014-08-01,1280
+Cross Validated,2014-09-01,1178
+Cross Validated,2014-10-01,1354
+Cross Validated,2014-11-01,1368
+Cross Validated,2014-12-01,1305
+Cross Validated,2015-01-01,1431
+Cross Validated,2015-02-01,1350
+Cross Validated,2015-03-01,1576
+Cross Validated,2015-04-01,1674
+Cross Validated,2015-05-01,1595
+Cross Validated,2015-06-01,1591
+Cross Validated,2015-07-01,1656
+Cross Validated,2015-08-01,1471
+Cross Validated,2015-09-01,1494
+Cross Validated,2015-10-01,1561
+Cross Validated,2015-11-01,1617
+Cross Validated,2015-12-01,1499
+Cross Validated,2016-01-01,1492
+Cross Validated,2016-02-01,1583
+Cross Validated,2016-03-01,1850
+Cross Validated,2016-04-01,1736
+Cross Validated,2016-05-01,1712
+Cross Validated,2016-06-01,1600
+Cross Validated,2016-07-01,1545
+Cross Validated,2016-08-01,1758
+Cross Validated,2016-09-01,1820
+Cross Validated,2016-10-01,1991
+Cross Validated,2016-11-01,1904
+Cross Validated,2016-12-01,1827
+Cross Validated,2017-01-01,1754
+Cross Validated,2017-02-01,1875
+Cross Validated,2017-03-01,2292
+Cross Validated,2017-04-01,1809
+Cross Validated,2017-05-01,1999
+Cross Validated,2017-06-01,1787
+Cross Validated,2017-07-01,1687
+Cross Validated,2017-08-01,1693
+Cross Validated,2017-09-01,1581
+Cross Validated,2017-10-01,1776
+Cross Validated,2017-11-01,1690
+Cross Validated,2017-12-01,1422
+Cross Validated,2018-01-01,1671
+Cross Validated,2018-02-01,1546
+Cross Validated,2018-03-01,1774
+Cross Validated,2018-04-01,1932
+Cross Validated,2018-05-01,1909
+Cross Validated,2018-06-01,1592
+Cross Validated,2018-07-01,1603
+Cross Validated,2018-08-01,1569
+Cross Validated,2018-09-01,1478
+Cross Validated,2018-10-01,1646
+Cross Validated,2018-11-01,1580
+Cross Validated,2018-12-01,1535
+Cross Validated,2019-01-01,1774
+Cross Validated,2019-02-01,1725
+Cross Validated,2019-03-01,1856
+Cross Validated,2019-04-01,1828
+Cross Validated,2019-05-01,1701
+Cross Validated,2019-06-01,1450
+Cross Validated,2019-07-01,1618
+Cross Validated,2019-08-01,1548
+Cross Validated,2019-09-01,1403
+Cross Validated,2019-10-01,1575
+Cross Validated,2019-11-01,1672
+Cross Validated,2019-12-01,1468
+Cross Validated,2020-01-01,1635
+Cross Validated,2020-02-01,1689
+Cross Validated,2020-03-01,1667
+Cross Validated,2020-04-01,2117
+Cross Validated,2020-05-01,2105
+Cross Validated,2020-06-01,1814
+Cross Validated,2020-07-01,1917
+Cross Validated,2020-08-01,1700
+Cross Validated,2020-09-01,1574
+Cross Validated,2020-10-01,1709
+Cross Validated,2020-11-01,1525
+Cross Validated,2020-12-01,1446
+Cross Validated,2021-01-01,1431
+Cross Validated,2021-02-01,1511
+Cross Validated,2021-03-01,1774
+Cross Validated,2021-04-01,1561
+Cross Validated,2021-05-01,1547
+Cross Validated,2021-06-01,1520
+Cross Validated,2021-07-01,1409
+Cross Validated,2021-08-01,1210
+Cross Validated,2021-09-01,1281
+Cross Validated,2021-10-01,1327
+Cross Validated,2021-11-01,1353
+Cross Validated,2021-12-01,1200
+Cross Validated,2022-01-01,1333
+Cross Validated,2022-02-01,1270
+Cross Validated,2022-03-01,1386
+Cross Validated,2022-04-01,1338
+Cross Validated,2022-05-01,1340
+Cross Validated,2022-06-01,1242
+Cross Validated,2022-07-01,1201
+Cross Validated,2022-08-01,1326
+Cross Validated,2022-09-01,1154
+Cross Validated,2022-10-01,1290
+Cross Validated,2022-11-01,1172
+Cross Validated,2022-12-01,1048
+Cross Validated,2023-01-01,1205
+Cross Validated,2023-02-01,1181
+Cross Validated,2023-03-01,1246
+Cross Validated,2023-04-01,1100
+Cross Validated,2023-05-01,1056
+Cross Validated,2023-06-01,998
+Cross Validated,2023-07-01,1009
+Cross Validated,2023-08-01,920
+Cross Validated,2023-09-01,759
+Cross Validated,2023-10-01,878
+Cross Validated,2023-11-01,883
+Cross Validated,2023-12-01,744
+Cross Validated,2024-01-01,852
+Cross Validated,2024-02-01,799
+Cross Validated,2024-03-01,826
+Cross Validated,2024-04-01,810
+Cross Validated,2024-05-01,739
+Cross Validated,2024-06-01,627
+Cross Validated,2024-07-01,631
+Cross Validated,2024-08-01,551
+Cross Validated,2024-09-01,510
+Cross Validated,2024-10-01,507
+Cross Validated,2024-11-01,539
+Cross Validated,2024-12-01,422
+Cross Validated,2025-01-01,482
+Cross Validated,2025-02-01,432
+Cross Validated,2025-03-01,463
+Cross Validated,2025-04-01,354
+Cross Validated,2025-05-01,300
+Cross Validated,2025-06-01,255
+Cross Validated,2025-07-01,274
+Cross Validated,2025-08-01,244
+Cross Validated,2025-09-01,205
+Cross Validated,2025-10-01,220
+Cross Validated,2025-11-01,239
+Cross Validated,2025-12-01,181
+Cross Validated,2026-01-01,181
+Cross Validated,2026-02-01,167
+Cross Validated,2026-03-01,147
+Cross Validated,2026-04-01,141
+Cross Validated,2026-05-01,103
+Cross Validated,2026-06-01,104
+Cross Validated,2026-07-01,101
+Cross Validated,2026-08-01,96
+Cross Validated,2026-09-01,110
+Cross Validated,2026-10-01,84
+Cross Validated,2026-11-01,77
+Stack Overflow,2008-08-01,3744
+Stack Overflow,2008-09-01,14021
+Stack Overflow,2008-10-01,14572
+Stack Overflow,2008-11-01,12709
+Stack Overflow,2008-12-01,12076
+Stack Overflow,2009-01-01,15823
+Stack Overflow,2009-02-01,17572
+Stack Overflow,2009-03-01,20477
+Stack Overflow,2009-04-01,21331
+Stack Overflow,2009-05-01,25807
+Stack Overflow,2009-06-01,28316
+Stack Overflow,2009-07-01,32462
+Stack Overflow,2009-08-01,32760
+Stack Overflow,2009-09-01,33040
+Stack Overflow,2009-10-01,36316
+Stack Overflow,2009-11-01,38496
+Stack Overflow,2009-12-01,37777
+Stack Overflow,2010-01-01,44923
+Stack Overflow,2010-02-01,44799
+Stack Overflow,2010-03-01,52220
+Stack Overflow,2010-04-01,50068
+Stack Overflow,2010-05-01,51982
+Stack Overflow,2010-06-01,55736
+Stack Overflow,2010-07-01,60834
+Stack Overflow,2010-08-01,63626
+Stack Overflow,2010-09-01,61203
+Stack Overflow,2010-10-01,63754
+Stack Overflow,2010-11-01,69674
+Stack Overflow,2010-12-01,69536
+Stack Overflow,2011-01-01,79877
+Stack Overflow,2011-02-01,82912
+Stack Overflow,2011-03-01,100932
+Stack Overflow,2011-04-01,95529
+Stack Overflow,2011-05-01,100198
+Stack Overflow,2011-06-01,98992
+Stack Overflow,2011-07-01,100419
+Stack Overflow,2011-08-01,106883
+Stack Overflow,2011-09-01,101693
+Stack Overflow,2011-10-01,101001
+Stack Overflow,2011-11-01,108425
+Stack Overflow,2011-12-01,103142
+Stack Overflow,2012-01-01,115405
+Stack Overflow,2012-02-01,123245
+Stack Overflow,2012-03-01,132935
+Stack Overflow,2012-04-01,128002
+Stack Overflow,2012-05-01,133470
+Stack Overflow,2012-06-01,130236
+Stack Overflow,2012-07-01,141810
+Stack Overflow,2012-08-01,141355
+Stack Overflow,2012-09-01,132085
+Stack Overflow,2012-10-01,149906
+Stack Overflow,2012-11-01,148097
+Stack Overflow,2012-12-01,135258
+Stack Overflow,2013-01-01,157659
+Stack Overflow,2013-02-01,153275
+Stack Overflow,2013-03-01,173598
+Stack Overflow,2013-04-01,171325
+Stack Overflow,2013-05-01,166218
+Stack Overflow,2013-06-01,158123
+Stack Overflow,2013-07-01,176384
+Stack Overflow,2013-08-01,169989
+Stack Overflow,2013-09-01,165098
+Stack Overflow,2013-10-01,183850
+Stack Overflow,2013-11-01,175710
+Stack Overflow,2013-12-01,164902
+Stack Overflow,2014-01-01,188503
+Stack Overflow,2014-02-01,187416
+Stack Overflow,2014-03-01,207169
+Stack Overflow,2014-04-01,193698
+Stack Overflow,2014-05-01,175530
+Stack Overflow,2014-06-01,161879
+Stack Overflow,2014-07-01,176576
+Stack Overflow,2014-08-01,163020
+Stack Overflow,2014-09-01,165508
+Stack Overflow,2014-10-01,172630
+Stack Overflow,2014-11-01,166383
+Stack Overflow,2014-12-01,155099
+Stack Overflow,2015-01-01,165721
+Stack Overflow,2015-02-01,168245
+Stack Overflow,2015-03-01,189459
+Stack Overflow,2015-04-01,189550
+Stack Overflow,2015-05-01,185508
+Stack Overflow,2015-06-01,187326
+Stack Overflow,2015-07-01,195124
+Stack Overflow,2015-08-01,181083
+Stack Overflow,2015-09-01,177568
+Stack Overflow,2015-10-01,186029
+Stack Overflow,2015-11-01,177823
+Stack Overflow,2015-12-01,172147
+Stack Overflow,2016-01-01,180908
+Stack Overflow,2016-02-01,188226
+Stack Overflow,2016-03-01,201381
+Stack Overflow,2016-04-01,196522
+Stack Overflow,2016-05-01,189326
+Stack Overflow,2016-06-01,184246
+Stack Overflow,2016-07-01,176576
+Stack Overflow,2016-08-01,181607
+Stack Overflow,2016-09-01,171411
+Stack Overflow,2016-10-01,175227
+Stack Overflow,2016-11-01,175182
+Stack Overflow,2016-12-01,162115
+Stack Overflow,2017-01-01,176852
+Stack Overflow,2017-02-01,175161
+Stack Overflow,2017-03-01,201329
+Stack Overflow,2017-04-01,178394
+Stack Overflow,2017-05-01,186340
+Stack Overflow,2017-06-01,178058
+Stack Overflow,2017-07-01,179741
+Stack Overflow,2017-08-01,177642
+Stack Overflow,2017-09-01,162257
+Stack Overflow,2017-10-01,169629
+Stack Overflow,2017-11-01,168658
+Stack Overflow,2017-12-01,145228
+Stack Overflow,2018-01-01,160411
+Stack Overflow,2018-02-01,153043
+Stack Overflow,2018-03-01,172821
+Stack Overflow,2018-04-01,162368
+Stack Overflow,2018-05-01,167398
+Stack Overflow,2018-06-01,154520
+Stack Overflow,2018-07-01,159986
+Stack Overflow,2018-08-01,158388
+Stack Overflow,2018-09-01,144453
+Stack Overflow,2018-10-01,160364
+Stack Overflow,2018-11-01,149655
+Stack Overflow,2018-12-01,132160
+Stack Overflow,2019-01-01,149516
+Stack Overflow,2019-02-01,146307
+Stack Overflow,2019-03-01,161034
+Stack Overflow,2019-04-01,153463
+Stack Overflow,2019-05-01,151279
+Stack Overflow,2019-06-01,135818
+Stack Overflow,2019-07-01,150963
+Stack Overflow,2019-08-01,137068
+Stack Overflow,2019-09-01,136841
+Stack Overflow,2019-10-01,152585
+Stack Overflow,2019-11-01,148194
+Stack Overflow,2019-12-01,132482
+Stack Overflow,2020-01-01,146581
+Stack Overflow,2020-02-01,145009
+Stack Overflow,2020-03-01,155863
+Stack Overflow,2020-04-01,182818
+Stack Overflow,2020-05-01,186374
+Stack Overflow,2020-06-01,171821
+Stack Overflow,2020-07-01,165969
+Stack Overflow,2020-08-01,148248
+Stack Overflow,2020-09-01,141725
+Stack Overflow,2020-10-01,141743
+Stack Overflow,2020-11-01,134889
+Stack Overflow,2020-12-01,133853
+Stack Overflow,2021-01-01,139810
+Stack Overflow,2021-02-01,131615
+Stack Overflow,2021-03-01,148693
+Stack Overflow,2021-04-01,135812
+Stack Overflow,2021-05-01,133729
+Stack Overflow,2021-06-01,128912
+Stack Overflow,2021-07-01,123918
+Stack Overflow,2021-08-01,122024
+Stack Overflow,2021-09-01,119728
+Stack Overflow,2021-10-01,118763
+Stack Overflow,2021-11-01,119016
+Stack Overflow,2021-12-01,112069
+Stack Overflow,2022-01-01,119163
+Stack Overflow,2022-02-01,113636
+Stack Overflow,2022-03-01,123257
+Stack Overflow,2022-04-01,113929
+Stack Overflow,2022-05-01,115906
+Stack Overflow,2022-06-01,111157
+Stack Overflow,2022-07-01,110574
+Stack Overflow,2022-08-01,112517
+Stack Overflow,2022-09-01,103412
+Stack Overflow,2022-10-01,105741
+Stack Overflow,2022-11-01,109119
+Stack Overflow,2022-12-01,96160
+Stack Overflow,2023-01-01,96619
+Stack Overflow,2023-02-01,85569
+Stack Overflow,2023-03-01,87123
+Stack Overflow,2023-04-01,68351
+Stack Overflow,2023-05-01,66340
+Stack Overflow,2023-06-01,63488
+Stack Overflow,2023-07-01,62554
+Stack Overflow,2023-08-01,59937
+Stack Overflow,2023-09-01,52683
+Stack Overflow,2023-10-01,52331
+Stack Overflow,2023-11-01,50271
+Stack Overflow,2023-12-01,42280
+Stack Overflow,2024-01-01,47569
+Stack Overflow,2024-02-01,45920
+Stack Overflow,2024-03-01,44704
+Stack Overflow,2024-04-01,42358
+Stack Overflow,2024-05-01,40019
+Stack Overflow,2024-06-01,31927
+Stack Overflow,2024-07-01,31433
+Stack Overflow,2024-08-01,27775
+Stack Overflow,2024-09-01,24725
+Stack Overflow,2024-10-01,23161
+Stack Overflow,2024-11-01,20805
+Stack Overflow,2024-12-01,17913
+Stack Overflow,2025-01-01,18180
+Stack Overflow,2025-02-01,15494
+Stack Overflow,2025-03-01,15074
+Stack Overflow,2025-04-01,11384
+Stack Overflow,2025-05-01,9643
+Stack Overflow,2025-06-01,7748
+Stack Overflow,2025-07-01,6621
+Stack Overflow,2025-08-01,5020
+Stack Overflow,2025-09-01,5069
+Stack Overflow,2025-10-01,5259
+Stack Overflow,2025-11-01,5271
+Stack Overflow,2025-12-01,4102
+Stack Overflow,2026-01-01,3579
+Stack Overflow,2026-02-01,3022
+Stack Overflow,2026-03-01,2954
+Stack Overflow,2026-04-01,2310
+Stack Overflow,2026-05-01,1977
+Stack Overflow,2026-06-01,1686
+Stack Overflow,2026-07-01,1171
+Stack Overflow,2026-08-01,1007
+Stack Overflow,2026-09-01,938
+Stack Overflow,2026-10-01,829
+Stack Overflow,2026-11-01,822

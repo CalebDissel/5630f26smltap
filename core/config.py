@@ -44,6 +44,7 @@ class ForecastConfig:
     ml_rolling: Optional[List[int]] = None  # rolling-mean windows on lag 1; None = automatic
     ml_date_features: bool = True
     ml_differencing: str = "first"          # none | first | seasonal | both
+    ml_scale: Optional[bool] = None         # standardise each series; None = on when there are several series
     ml_n_estimators: int = 300
 
     # --- NeuralForecast ---------------------------------------------------

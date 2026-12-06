@@ -50,17 +50,20 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 
 def _style(fig: go.Figure, title: Optional[str] = None, height: int = 420, legend: bool = True) -> go.Figure:
+    # title sits at the very top, the legend in its own row just above the plot area
+    top = (34 if title else 8) + (30 if legend else 0)
     fig.update_layout(
-        title=dict(text=title, font=dict(size=15, color=INK), x=0, xanchor="left") if title else None,
+        title=dict(text=title, font=dict(size=15, color=INK), x=0, xanchor="left", xref="paper",
+                   y=1, yref="container", yanchor="top", pad=dict(t=8)) if title else None,
         height=height, font=dict(family=FONT, size=12, color=INK_2),
         plot_bgcolor="white", paper_bgcolor="white",
-        margin=dict(l=10, r=10, t=50 if title else 20, b=10),
+        margin=dict(l=72, r=24, t=top + 10, b=52),  # explicit: automargin is unreliable inside Streamlit tabs
         hovermode="x unified", showlegend=legend,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color=INK_2)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0, font=dict(color=INK_2)),
         hoverlabel=dict(font=dict(family=FONT)),
     )
-    fig.update_xaxes(showgrid=False, linecolor=AXIS, ticks="outside", tickcolor=AXIS)
-    fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor=AXIS)
+    fig.update_xaxes(showgrid=False, linecolor=AXIS, ticks="outside", tickcolor=AXIS, automargin=True)
+    fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor=AXIS, automargin=True)
     return fig
 
 
@@ -170,7 +173,7 @@ def leaderboard_chart(board: pd.DataFrame, metric: str, benchmark: Optional[str]
 
 def backtest_chart(cv: pd.DataFrame, history: pd.DataFrame, models: List[str], colors: Dict[str, str],
                    uid: str, levels: Optional[List[int]] = None, events: Optional[Dict[str, str]] = None,
-                   lookback: int = 0) -> go.Figure:
+                   lookback: int = 0, log_y: bool = False) -> go.Figure:
     """Actuals in ink, each model's forecast for every window in its color, test windows shaded.
     The first model listed also gets its widest interval band."""
     hist = history[history["unique_id"] == uid]
@@ -199,6 +202,7 @@ def backtest_chart(cv: pd.DataFrame, history: pd.DataFrame, models: List[str], c
                                                dash="dot" if m in BENCHMARKS else "solid"),
                                      hovertemplate="%{y:,.4~g}<extra>" + m + "</extra>"))
     _add_events(fig, events)
+    fig.update_yaxes(type="log" if log_y else "linear")
     return _style(fig, "Back-test: each shaded block is one window the models never saw while training", height=460)
 
 
@@ -234,7 +238,7 @@ def window_chart(wm: pd.DataFrame, models: List[str], metric: str, colors: Dict[
 
 def forecast_chart(history: pd.DataFrame, fc: pd.DataFrame, models: List[str], colors: Dict[str, str],
                    uid: str, levels: Optional[List[int]] = None, band_model: Optional[str] = None,
-                   tail: Optional[int] = None) -> go.Figure:
+                   tail: Optional[int] = None, log_y: bool = False) -> go.Figure:
     hist = history[history["unique_id"] == uid]
     if tail:
         hist = hist.tail(tail)
@@ -259,6 +263,7 @@ def forecast_chart(history: pd.DataFrame, fc: pd.DataFrame, models: List[str], c
                                      line=dict(width=2, color=colors.get(m, MUTED), dash="dot" if m in BENCHMARKS else "solid"),
                                      hovertemplate="%{y:,.4~g}<extra>" + m + "</extra>"))
     fig.add_vline(x=hist["ds"].iloc[-1], line=dict(color=AXIS, width=1))
+    fig.update_yaxes(type="log" if log_y else "linear")
     return _style(fig, "Forecast into the future", height=460)
 
 

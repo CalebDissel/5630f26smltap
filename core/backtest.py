@@ -62,6 +62,18 @@ def default_input_size(h: int, season_length: int, min_len: int, held_out: int) 
     return int(min(want, room, 104))
 
 
+def ml_spec(cfg: ForecastConfig, data: PreparedData) -> dict:
+    """The MLForecast feature recipe for this config.
+
+    Scaling defaults ON for several series: one global model is fit on all of them, and without
+    per-series standardisation the biggest series (Stack Overflow's ~100k/month) would dominate the
+    loss and the small ones (Cross Validated's ~100/month) would be fit badly.
+    """
+    scale = cfg.ml_scale if cfg.ml_scale is not None else data.n_series > 1
+    return mlf_mod.build_feature_spec(data.season_length, data.freq, cfg.ml_n_lags, cfg.ml_rolling,
+                                      cfg.ml_date_features, cfg.ml_differencing, scale=scale)
+
+
 def _benchmark_key(season_length: int) -> tuple[str, str]:
     return ("seasonal_naive", "SeasonalNaive") if season_length > 1 else ("naive", "Naive")
 
@@ -133,8 +145,7 @@ def run_backtest(
             if skipped:
                 notes.append(f"Skipped {', '.join(skipped)}: the package isn't installed on this machine.")
             if models:
-                spec = mlf_mod.build_feature_spec(sl, freq, cfg.ml_n_lags, cfg.ml_rolling,
-                                                  cfg.ml_date_features, cfg.ml_differencing)
+                spec = ml_spec(cfg, data)
                 cv, n = mlf_mod.cross_validate_ml(work, models, freq, spec, h, nw, step,
                                                   strategy=cfg.ml_strategy, level=levels, refit=cfg.refit)
                 notes += n
@@ -230,7 +241,7 @@ def run_forecast(
         try:
             ms = mlf_mod.build_ml_models(keys_for(mlf_mod.ML_MODELS, wanted_by_lib["MLForecast"]),
                                          n_estimators=cfg.ml_n_estimators, seed=cfg.seed)
-            spec = mlf_mod.build_feature_spec(sl, freq, cfg.ml_n_lags, cfg.ml_rolling, cfg.ml_date_features, cfg.ml_differencing)
+            spec = ml_spec(cfg, data)
             fc, fit, n = mlf_mod.forecast_ml(work, ms, freq, spec, h, strategy=cfg.ml_strategy, level=levels)
             notes += n
             pieces.append(fc)

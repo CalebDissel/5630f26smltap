@@ -48,7 +48,7 @@ def generate_script(cfg: ForecastConfig, data: PreparedData, csv_name: str = "yo
     lines.append(f"from statsforecast.models import {', '.join(sf_names)}")
     if cfg.ml_models:
         lines += ["from mlforecast import MLForecast", "from mlforecast.lag_transforms import RollingMean",
-                  "from mlforecast.target_transforms import Differences", "from mlforecast.utils import PredictionIntervals"]
+                  "from mlforecast.target_transforms import Differences, LocalStandardScaler", "from mlforecast.utils import PredictionIntervals"]
         lines += sorted({_ML_IMPORTS[k][0] for k in cfg.ml_models if k in _ML_IMPORTS})
     if cfg.nn_models:
         lines += ["from neuralforecast import NeuralForecast",
@@ -83,7 +83,8 @@ def generate_script(cfg: ForecastConfig, data: PreparedData, csv_name: str = "yo
         f"cv = sf.cross_validation(df=df, h=H, n_windows=N_WINDOWS, step_size=STEP, level=LEVELS, refit={cfg.refit})",
     ]
     if cfg.ml_models:
-        spec = build_feature_spec(sl, freq, cfg.ml_n_lags, cfg.ml_rolling, cfg.ml_date_features, cfg.ml_differencing)
+        spec = build_feature_spec(sl, freq, cfg.ml_n_lags, cfg.ml_rolling, cfg.ml_date_features, cfg.ml_differencing,
+                                  scale=cfg.ml_scale if cfg.ml_scale is not None else data.n_series > 1)
         diffs = {"none": [], "first": [1], "seasonal": [sl], "both": [1, sl]}[cfg.ml_differencing]
         ml = ", ".join(f"'{ML_MODELS[k]['alias']}': " + _ML_IMPORTS[k][1].format(n=cfg.ml_n_estimators, seed=cfg.seed)
                        for k in cfg.ml_models if k in _ML_IMPORTS)
@@ -96,7 +97,7 @@ def generate_script(cfg: ForecastConfig, data: PreparedData, csv_name: str = "yo
             f"    lags={spec['lags']},",
             f"    lag_transforms={{1: [{', '.join(f'RollingMean(window_size={w})' for w in spec['rolling_windows'])}]}},",
             f"    date_features={spec['date_features']},",
-            f"    target_transforms={[f'Differences({diffs})'] if diffs else []},".replace("'", ""),
+            f"    target_transforms={([f'Differences({diffs})'] if diffs else []) + (['LocalStandardScaler()'] if spec['scale'] else [])},".replace("'", ""),
             ")",
             "cv_ml = mlf.cross_validation(df=df, n_windows=N_WINDOWS, h=H, step_size=STEP, refit=" + str(cfg.refit) + ","
             + (" max_horizon=H," if cfg.ml_strategy == "direct" else ""),

@@ -10,6 +10,7 @@ so the UI can show it as-is instead of a stack trace.
 
 from __future__ import annotations
 
+import csv
 import io
 from dataclasses import dataclass, field
 from typing import List, Optional
@@ -73,8 +74,14 @@ def read_csv(file) -> pd.DataFrame:
     df = None
     for encoding in ("utf-8-sig", "latin-1"):
         try:
-            # sep=None + python engine lets pandas detect commas, semicolons or tabs
-            df = pd.read_csv(io.BytesIO(raw), sep=None, engine="python", encoding=encoding)
+            text = raw.decode(encoding)
+            # detect commas, semicolons, tabs or pipes (and nothing else: an unrestricted
+            # sniffer will happily pick a letter as the delimiter of a one-column file)
+            try:
+                sep = csv.Sniffer().sniff(text[:20_000], delimiters=",;\t|").delimiter
+            except csv.Error:
+                sep = ","
+            df = pd.read_csv(io.StringIO(text), sep=sep)
             break
         except UnicodeDecodeError:
             continue
