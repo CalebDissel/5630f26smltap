@@ -16,6 +16,7 @@ SAMPLES = {
         "file": "stackexchange_monthly.csv",
         "date_col": "month", "target_col": "questions", "id_col": "site",
         "events": {"ChatGPT released": "2022-11-30"},
+        "focus": "Mathematics",   # series the per-series views open on
         # settings applied when this dataset is first loaded (the app's defaults otherwise)
         "defaults": {"transform": "log", "h": 12, "n_windows": 3,
                      "stats_models": ["seasonal_naive", "naive", "auto_arima", "auto_ets", "auto_theta", "mstl"],
@@ -34,6 +35,7 @@ SAMPLES = {
         "file": "stackexchange_weekly.csv",
         "date_col": "week", "target_col": "questions", "id_col": "site",
         "events": {"ChatGPT released": "2022-11-30"},
+        "focus": "Mathematics",
         "defaults": {"transform": "log", "h": 13, "n_windows": 4,
                      "stats_models": ["seasonal_naive", "naive", "auto_ets", "auto_theta", "mstl"],
                      "ml_models": ["lightgbm"], "nn_models": ["nhits"]},

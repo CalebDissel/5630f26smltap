@@ -114,3 +114,20 @@ def test_backtest_networks(airline):
     cfg = ForecastConfig(h=6, n_windows=1, stats_models=[], ml_models=[], nn_models=["mlp"], nn_max_steps=50)
     res = run_backtest(airline, cfg)
     assert "MLP" in res.models and not res.errors
+
+
+def test_real_date_column_beats_attribute_years():
+    """A housing-style file: 'Year Built' parses as dates but isn't the timeline."""
+    df = pd.DataFrame({"Year Built": [1990 + i % 30 for i in range(60)],
+                       "sale_date": pd.date_range("2020-01-01", periods=60, freq="MS").astype(str),
+                       "price": np.arange(60.0)})
+    from core.data_loader import date_candidates
+    assert date_candidates(df)[0] == "sale_date"
+
+
+def test_cross_sectional_data_is_flagged():
+    """Many rows per date (one row per house, store, ...) gets a visible warning."""
+    d = pd.date_range("2015-01-01", periods=24, freq="MS")
+    df = pd.DataFrame({"month": np.repeat(d, 10), "value": np.arange(240.0)})
+    data = prepare_series(df, "month", "value")
+    assert any("cross-sectional" in w for w in data.warnings)

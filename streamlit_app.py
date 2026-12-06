@@ -140,6 +140,14 @@ def cached_eda(y: pd.Series, season_length: int):
     return decomp, eda.strength(decomp), eda.autocorrelation(y, max(2 * season_length, 24)), eda.stationarity(y)
 
 
+def series_picker(container, label: str, uids: list, key: str):
+    """Series selector that opens on the dataset's focus series (e.g. Mathematics) when there is one."""
+    if len(uids) == 1:
+        return uids[0]
+    focus = meta.get("focus")
+    return container.selectbox(label, uids, index=uids.index(focus) if focus in uids else 0, key=key)
+
+
 def show(fig) -> None:
     st.plotly_chart(fig, width="stretch", theme=None)
 
@@ -298,6 +306,8 @@ with tab_data:
                     m2.metric("Season length", data.season_length)
                     m3.metric("Series", data.n_series)
                     m4.metric("Periods (shortest series)", data.min_length)
+                    for w in data.warnings:
+                        st.warning(w)
                     with st.expander("What was done to the data", expanded=bool(len(data.report) > 1)):
                         for line in data.report:
                             st.markdown(f"- {line}")
@@ -326,7 +336,7 @@ with tab_eda:
         st.info("Load data in the Data tab first.")
     else:
         uids = list(data.df["unique_id"].unique())
-        uid = st.selectbox("Series", uids, key="eda_uid") if len(uids) > 1 else uids[0]
+        uid = series_picker(st, "Series", uids, "eda_uid")
         s = data.df[data.df["unique_id"] == uid].set_index("ds")["y"]
         decomp, strg, ac, stat = cached_eda(s, data.season_length)
 
@@ -552,7 +562,7 @@ with tab_results:
         c1, c2 = st.columns([3, 1])
         picked = c1.multiselect("Models to plot", res.models, default=top + ([res.benchmark] if res.benchmark else []),
                                 key="res_models")
-        uid = c2.selectbox("Series", uids, key="res_uid") if len(uids) > 1 else uids[0]
+        uid = series_picker(c2, "Series", uids, "res_uid")
         log_bt = c2.toggle("Log scale", value=False, key="res_log")
         if picked:
             show(plots.backtest_chart(res.cv, data.df if data is not None else res.cv, picked, colors, uid,
@@ -616,7 +626,7 @@ with tab_fc:
             avail = [m for m in chosen if m in fc.forecasts.columns]
             uids = list(fc.forecasts["unique_id"].unique())
             c1, c2, c3 = st.columns(3)
-            uid = c1.selectbox("Series", uids, key="fc_uid") if len(uids) > 1 else uids[0]
+            uid = series_picker(c1, "Series", uids, "fc_uid")
             band = c2.selectbox("Show intervals for", avail, key="fc_band") if avail else None
             default_tail = min(int(data.min_length), max(4 * data.season_length, 24))
             tail = c3.slider("History to show (periods)", 12, int(data.min_length), default_tail, key="fc_tail")
@@ -652,7 +662,7 @@ with tab_diag:
             m = c1.selectbox("Model", list(fc.fitted), key="diag_model")
             f_all = fc.fitted[m]
             uids = list(f_all["unique_id"].unique())
-            uid = c2.selectbox("Series", uids, key="diag_uid") if len(uids) > 1 else uids[0]
+            uid = series_picker(c2, "Series", uids, "diag_uid")
             f = f_all[f_all["unique_id"] == uid].reset_index(drop=True)
             rep = residual_report(f["y"] - f["fitted"], data.season_length)
             if rep.get("ok"):
@@ -692,7 +702,7 @@ with tab_diag:
                 runs = sr["runs"]
                 label = NEURAL_MODELS[sr["key"]][0]
                 uids = list(runs["unique_id"].unique())
-                uid = st.selectbox("Series ", uids, key="seed_uid") if len(uids) > 1 else uids[0]
+                uid = series_picker(st, "Series ", uids, "seed_uid")
                 show(plots.seed_chart(runs, data.df, uid, colors.get(label, plots.SERIES[0]), label))
                 per_seed = (runs.assign(err=(runs["forecast"] - runs["y"]).abs())
                             .groupby("seed")["err"].mean().rename("MAE"))

@@ -49,6 +49,7 @@ class PreparedData:
     season_length: int                    # 12 for monthly, 52 for weekly, ...
     default_h: int                        # a sensible starting horizon
     report: List[str] = field(default_factory=list)   # plain-language log of what we changed
+    warnings: List[str] = field(default_factory=list) # things that make the results questionable
 
     @property
     def n_series(self) -> int:
@@ -129,16 +130,32 @@ def coerce_numeric(s: pd.Series) -> pd.Series:
     return pd.to_numeric(cleaned, errors="coerce")
 
 
+_DATE_WORDS = ("date", "time", "ds", "month", "week", "period", "day", "quarter")
+_NOT_A_TIMELINE = ("built", "since", "birth", "founded", "open")
+
+
+def _date_rank(col: str, s: pd.Series) -> tuple:
+    """Lower sorts first. A column NAMED like a timeline beats one that merely parses as dates
+    (e.g. 'Year Built' in a housing file), and real dates beat bare year numbers."""
+    name = str(col).lower()
+    named = any(w in name.replace("_", " ").split() or name == w or name.startswith(w) or name.endswith(w)
+                for w in _DATE_WORDS)
+    attribute = any(w in name for w in _NOT_A_TIMELINE)
+    years_only = pd.api.types.is_numeric_dtype(s)
+    uniqueness = s.nunique() / max(len(s), 1)      # a timeline rarely repeats a date many times
+    return (attribute, not named, years_only, -uniqueness)
+
+
 def date_candidates(df: pd.DataFrame) -> List[str]:
-    """Columns where at least 90% of non-empty cells parse as dates."""
-    out = []
+    """Columns where at least 90% of non-empty cells parse as dates, best guess first."""
+    found = []
     for col in df.columns:
         s = df[col].dropna().head(500)
         if s.empty:
             continue
         if parse_dates(s).notna().mean() >= 0.9:
-            out.append(col)
-    return out
+            found.append(col)
+    return sorted(found, key=lambda c: _date_rank(c, df[c].dropna()))
 
 
 def numeric_candidates(df: pd.DataFrame, exclude: Optional[List[str]] = None) -> List[str]:
@@ -282,10 +299,18 @@ def prepare_series(
         out["ds"] = out["ds"].dt.normalize()
 
     # 2. duplicates (after snapping, two dates in the same month are duplicates too)
+    warnings: List[str] = []
     n_dupes = int(out.duplicated(["unique_id", "ds"]).sum())
     if n_dupes:
+        rows_per_date = len(out) / max(len(out) - n_dupes, 1)
         out = out.groupby(["unique_id", "ds"], as_index=False)["y"].agg(duplicates)
         report.append(f"Merged {n_dupes} duplicate date(s) by taking the {duplicates}.")
+        if rows_per_date >= 2:
+            warnings.append(
+                f"Each date appears about {rows_per_date:.0f} times, so this looks like cross-sectional data "
+                f"(many items per date), not one time series. The app averaged them into one series. "
+                "If each row is a different item, choose a Series ID column, or check that "
+                f"'{date_col}' is really the time axis.")
 
     # 4. regular grid + missing values, one series at a time
     filled_total, pieces = 0, []
@@ -309,6 +334,9 @@ def prepare_series(
     out = pd.concat(pieces, ignore_index=True)
     if filled_total:
         report.append(f"Filled {filled_total} missing period(s): {MISSING_METHODS[missing].lower()}.")
+        if filled_total / len(out) > 0.2:
+            warnings.append(f"{filled_total / len(out):.0%} of the periods were missing and had to be filled in, "
+                            "so much of what the models see is made up. Results will be unreliable.")
 
     label, season_length, default_h = freq_info(freq)
     lengths = out.groupby("unique_id").size()
@@ -320,7 +348,7 @@ def prepare_series(
     report.insert(0, f"Read {n_before} rows → {len(out)} {label.lower()} observations"
                      + (f" across {lengths.size} series." if lengths.size > 1 else "."))
     return PreparedData(df=out, freq=freq, freq_label=label, season_length=season_length,
-                        default_h=default_h, report=report)
+                        default_h=default_h, report=report, warnings=warnings)
 
 
 def filter_date_range(data: PreparedData, start=None, end=None) -> PreparedData:
@@ -333,7 +361,8 @@ def filter_date_range(data: PreparedData, start=None, end=None) -> PreparedData:
     if df.groupby("unique_id").size().min() < MIN_ROWS:
         raise DataError(f"That date range leaves fewer than {MIN_ROWS} periods. Widen it.")
     return PreparedData(df=df.reset_index(drop=True), freq=data.freq, freq_label=data.freq_label,
-                        season_length=data.season_length, default_h=data.default_h, report=data.report)
+                        season_length=data.season_length, default_h=data.default_h, report=data.report,
+                        warnings=data.warnings)
 
 
 def backtest_requirements(n_obs: int, h: int, n_windows: int, step_size: int,
