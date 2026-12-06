@@ -130,8 +130,8 @@ def load_raw(source: str, upload_bytes: bytes | None) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
-def cached_prepare(raw: pd.DataFrame, date_col, target_col, id_col, missing, _schema: int = 2):
-    # _schema: bump when PreparedData gains fields, so old cached copies are never returned
+def cached_prepare(raw: pd.DataFrame, date_col, target_col, id_col, missing, schema: int = 2):
+    # schema: bump when PreparedData gains fields, so old cached copies are never returned
     return prepare_series(raw, date_col, target_col, id_col, missing=missing)
 
 
