@@ -362,7 +362,7 @@ def filter_date_range(data: PreparedData, start=None, end=None) -> PreparedData:
         raise DataError(f"That date range leaves fewer than {MIN_ROWS} periods. Widen it.")
     return PreparedData(df=df.reset_index(drop=True), freq=data.freq, freq_label=data.freq_label,
                         season_length=data.season_length, default_h=data.default_h, report=data.report,
-                        warnings=data.warnings)
+                        warnings=getattr(data, "warnings", []))
 
 
 def backtest_requirements(n_obs: int, h: int, n_windows: int, step_size: int,

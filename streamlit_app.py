@@ -130,7 +130,8 @@ def load_raw(source: str, upload_bytes: bytes | None) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
-def cached_prepare(raw: pd.DataFrame, date_col, target_col, id_col, missing):
+def cached_prepare(raw: pd.DataFrame, date_col, target_col, id_col, missing, _schema: int = 2):
+    # _schema: bump when PreparedData gains fields, so old cached copies are never returned
     return prepare_series(raw, date_col, target_col, id_col, missing=missing)
 
 
@@ -306,7 +307,7 @@ with tab_data:
                     m2.metric("Season length", data.season_length)
                     m3.metric("Series", data.n_series)
                     m4.metric("Periods (shortest series)", data.min_length)
-                    for w in data.warnings:
+                    for w in getattr(data, "warnings", []):  # tolerate an object from an older module version
                         st.warning(w)
                     with st.expander("What was done to the data", expanded=bool(len(data.report) > 1)):
                         for line in data.report:
