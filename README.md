@@ -51,6 +51,7 @@ streamlit_app.py            the user interface only (tabs, widgets, charts)
 │   ├── config.py               every setting in one dataclass ↔ JSON
 │   └── samples.py              built-in datasets
 ├── ui/plots.py             all Plotly charts (one palette; a model keeps its color everywhere)
+├── ui/jobs.py              long runs as server-side background jobs that survive reloads
 ├── scripts/fetch_stackexchange.py   rebuilds the showcase data from the Stack Exchange API
 ├── data/                   showcase + sample CSVs
 └── tests/                  pytest checks for data validation and the back-test engine
@@ -86,6 +87,9 @@ three share. MASE uses each window's own training data for its scale, so no test
 - **Transforms are undone before scoring**, and Box-Cox λ is estimated only on data before the first cutoff.
 - **One library failing doesn't take the app down.** Its error is shown and the other libraries' results still appear.
 - **PyTorch is imported only when a network is selected**, which keeps the app light on Streamlit Cloud.
+- **Long runs are server-side jobs** (`ui/jobs.py`). A back-test, forecast or seed study runs in a background
+  thread and saves its result keyed by the data and settings. Closing the tab, a dropped connection or a
+  widget change mid-run doesn't lose it, and re-running identical settings is instant.
 
 ## Run it locally
 

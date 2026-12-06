@@ -34,7 +34,7 @@ from core.samples import available_samples, sample_path
 from core.transforms import TRANSFORMS, check_transform
 from full_pipeline.df_mlforecast import ML_MODELS, MLF_DOCS
 from full_pipeline.df_statsforecast import STATS_MODELS
-from ui import plots
+from ui import jobs, plots
 
 st.set_page_config(page_title="Nixtla Forecast Studio", page_icon="📈", layout="wide",
                    initial_sidebar_state="expanded")
@@ -168,6 +168,7 @@ def fmt_table(df: pd.DataFrame, digits: int = 3) -> pd.DataFrame:
 
 
 init_state()
+WATCH: list = []   # (placeholder, job, label) for runs still going; watched at the end of the script
 
 # ===========================================================================
 # Sidebar: data source + configuration save/load
@@ -301,6 +302,7 @@ with tab_data:
                                 st.session_state.w_step_size = meta["defaults"]["h"]
                         st.session_state.data_sig = sig
                         st.session_state.bt = st.session_state.fc = st.session_state.seed_runs = None
+                        st.session_state.bt_job = st.session_state.fc_job = st.session_state.seed_job = None
 
                     m1, m2, m3, m4 = st.columns(4)
                     m1.metric("Frequency", data.freq_label, help=f"pandas alias '{data.freq}'")
@@ -482,27 +484,35 @@ with tab_models:
         if problem:
             st.error(problem)
         run = st.button("▶ Run back-test", type="primary", disabled=bool(problem) or (n_s + n_m + n_n == 0))
+        st.caption("Takes about 1–2 minutes on Streamlit Cloud. It runs on the server, so you can switch tabs, "
+                   "change a setting or even close the page: the results are saved and waiting when you come back. "
+                   "Re-running the same settings is instant.")
+        bt_slot = st.empty()
+        bt_key = jobs.job_key("backtest", data.df, data.freq, cfg.to_json())
         if run:
-            with st.status("Running the back-test…", expanded=True) as status:
-                bar = st.progress(0.0)
-
-                def progress(msg, frac):
-                    bar.progress(min(max(frac, 0.0), 1.0), text=msg)
-
-                try:
-                    res = run_backtest(data, cfg, progress=progress)
-                    st.session_state.bt = {"result": res, "cfg": cfg}
+            jobs.start(bt_key, lambda p, d=data, c=cfg: run_backtest(d, c, progress=p), cfg=cfg)
+            st.session_state.bt_job = bt_key
+        elif not st.session_state.get("bt_job") and st.session_state.bt is None and jobs.get(bt_key):
+            st.session_state.bt_job = bt_key   # these exact settings already ran (or are running) on the server
+        job = jobs.get(st.session_state.get("bt_job"))
+        if job is not None:
+            if job["status"] == "running":
+                WATCH.append((bt_slot, job, "Back-test"))
+            elif job["status"] == "done":
+                res = job["result"]
+                if (st.session_state.bt or {}).get("key") != job["key"]:
+                    st.session_state.bt = {"result": res, "cfg": job["cfg"], "key": job["key"]}
                     st.session_state.fc = st.session_state.seed_runs = None
-                    status.update(label=f"Done: {len(res.models)} models scored. Open the Back-test results tab.",
-                                  state="complete")
-                except DataError as e:
-                    status.update(label="Couldn't run", state="error")
-                    st.error(str(e))
-                except Exception as e:
-                    status.update(label="Something went wrong", state="error")
-                    st.error(f"The back-test failed: {e}")
+                    st.session_state.fc_job = st.session_state.seed_job = None
+                bt_slot.success(f"Done: {len(res.models)} models scored in {jobs.elapsed(job):.0f}s. "
+                                "Open the Back-test results tab.")
+            else:
+                err = job["error"]
+                bt_slot.error(str(err) if isinstance(err, DataError) else f"The back-test failed: {err}")
+                if not isinstance(err, DataError):
                     with st.expander("Technical details"):
-                        st.code(traceback.format_exc())
+                        st.code(job.get("trace", ""))
+                st.session_state.bt_job = None
 
 # Sidebar: save the current configuration (now that every widget exists)
 if data is not None:
@@ -610,16 +620,25 @@ with tab_fc:
         top = [m for m in res.leaderboard["Model"] if m != res.benchmark][:3]
         chosen = st.multiselect("Models to forecast with", res.models,
                                 default=top + ([res.benchmark] if res.benchmark else []), key="fc_models")
-        if st.button("🔮 Forecast the future", type="primary", disabled=not chosen):
-            with st.status("Refitting on all the data…", expanded=True) as status:
-                bar = st.progress(0.0)
-                try:
-                    st.session_state.fc = run_forecast(data, rcfg, chosen, res.library,
-                                                       progress=lambda m, f: bar.progress(f, text=m))
-                    status.update(label="Forecast ready", state="complete")
-                except Exception as e:
-                    status.update(label="Forecast failed", state="error")
-                    st.error(str(e))
+        go = st.button("🔮 Forecast the future", type="primary", disabled=not chosen)
+        fc_slot = st.empty()
+        fkey = jobs.job_key("forecast", data.df, data.freq, rcfg.to_json(), sorted(chosen))
+        if go:
+            jobs.start(fkey, lambda p, d=data, c=rcfg, ch=list(chosen), lib=dict(res.library):
+                       run_forecast(d, c, ch, lib, progress=p))
+            st.session_state.fc_job = fkey
+        elif not st.session_state.get("fc_job") and st.session_state.fc is None and jobs.get(fkey):
+            st.session_state.fc_job = fkey
+        fjob = jobs.get(st.session_state.get("fc_job"))
+        if fjob is not None:
+            if fjob["status"] == "running":
+                WATCH.append((fc_slot, fjob, "Forecast"))
+            elif fjob["status"] == "done":
+                st.session_state.fc = fjob["result"]
+                fc_slot.success(f"Forecast ready ({jobs.elapsed(fjob):.0f}s).")
+            else:
+                fc_slot.error(f"Forecast failed: {fjob['error']}")
+                st.session_state.fc_job = None
         fc = st.session_state.fc
         if fc is not None:
             for lib, err in fc.errors.items():
@@ -687,17 +706,22 @@ with tab_diag:
             c1, c2 = st.columns(2)
             key = c1.selectbox("Network", nn_in_run, format_func=lambda k: NEURAL_MODELS[k][0], key="seed_net")
             n_seeds = c2.slider("Seeds", 3, 10, 5, key="seed_n")
-            if st.button("🎲 Train with different seeds"):
-                with st.status(f"Training {n_seeds} times…", expanded=True) as status:
-                    bar = st.progress(0.0)
-                    try:
-                        runs = run_seed_study(data, rcfg, key, list(range(1, n_seeds + 1)),
-                                              progress=lambda msg, fr: bar.progress(fr, text=msg))
-                        st.session_state.seed_runs = {"key": key, "runs": runs}
-                        status.update(label="Done", state="complete")
-                    except Exception as e:
-                        status.update(label="Failed", state="error")
-                        st.error(str(e))
+            seeds_go = st.button("🎲 Train with different seeds")
+            seed_slot = st.empty()
+            skey = jobs.job_key("seeds", data.df, data.freq, rcfg.to_json(), key, n_seeds)
+            if seeds_go:
+                jobs.start(skey, lambda p, d=data, c=rcfg, k=key, n=n_seeds:
+                           run_seed_study(d, c, k, list(range(1, n + 1)), progress=p), net=key)
+                st.session_state.seed_job = skey
+            sjob = jobs.get(st.session_state.get("seed_job"))
+            if sjob is not None:
+                if sjob["status"] == "running":
+                    WATCH.append((seed_slot, sjob, "Seed study"))
+                elif sjob["status"] == "done":
+                    st.session_state.seed_runs = {"key": sjob["net"], "runs": sjob["result"]}
+                else:
+                    seed_slot.error(f"Seed study failed: {sjob['error']}")
+                    st.session_state.seed_job = None
             sr = st.session_state.seed_runs
             if sr is not None:
                 runs = sr["runs"]
@@ -734,3 +758,8 @@ with tab_code:
 with tab_about:
     about = Path(__file__).resolve().parent / "ABOUT.md"
     st.markdown(about.read_text(encoding="utf-8") if about.exists() else "See README.md.")
+
+# ---------------------------------------------------------------------------
+# Live progress for anything still running (after every tab has rendered)
+# ---------------------------------------------------------------------------
+jobs.watch(WATCH)
