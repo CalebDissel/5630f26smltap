@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
+.ipynb_checkpoints/
+lightning_logs/
+checkpoints/
+.pytest_cache/
+# never commit secrets: the AI-narrative API key lives here locally / in Streamlit Cloud settings
+.streamlit/secrets.toml
