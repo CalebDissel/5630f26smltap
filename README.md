@@ -12,7 +12,7 @@ The app works on **any** CSV with a date column and a numeric column, one series
 > DATA 5630 Deep Forecasting final project (Track 2: Advanced Nixtla App), Utah State University.
 > Built on Dr. Pedram Jahangiry's Nixtla + Streamlit template.
 
-**Live app:** _link added after deployment_
+**Live app:** https://nixtla-forecast-studio.streamlit.app
 
 ---
 
