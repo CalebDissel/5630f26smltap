@@ -29,8 +29,9 @@ def where() -> str:
 
 
 def describe() -> str:
-    cpus = os.cpu_count() or "?"
     if where() == "cloud":
-        return f"☁️ Running on Streamlit Community Cloud (a shared server, {cpus} CPUs)."
+        # no CPU count here: os.cpu_count() reports the host machine, not the app's small share of it
+        return "☁️ Running on Streamlit Community Cloud (a small shared server)."
+    cpus = os.cpu_count() or "?"
     system = {"Darwin": "macOS", "Windows": "Windows", "Linux": "Linux"}.get(platform.system(), platform.system())
     return f"💻 Running on this computer ({system}, {cpus} CPUs)."
