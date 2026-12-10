@@ -53,6 +53,8 @@ NEURAL_MODELS = {
     "nbeats": ("NBEATS", "Trend + seasonality stacks that output polynomial and Fourier curves."),
 }
 NF_DOCS = "https://nixtlaverse.nixtla.io/neuralforecast/models.{}.html"
+# heavy studies computed ahead of time with run_local.py, one per built-in dataset (see core/samples.py)
+PRECOMPUTED = {"stackexchange_monthly": "showcase_results_both_5seeds.zip"}
 METRIC_HELP = {
     "MASE": "Mean Absolute Scaled Error: MAE ÷ the in-sample MAE of a seasonal-naive forecast. "
             "< 1 beats 'same as last season'. Scale-free, so it's fair across series. Default ranking.",
@@ -564,7 +566,7 @@ with tab_models:
         if problem:
             st.error(problem)
         run = st.button("▶ Run back-test", type="primary", disabled=bool(problem) or (n_s + n_m + n_n == 0))
-        if meta.get("results"):
+        if meta.get("results") or PRECOMPUTED.get(source):
             st.caption("📂 In a hurry? The Back-test results tab can load a precomputed study of this dataset "
                        "(both strategies, 5 seeds) instantly.")
         st.caption(("About a minute without networks; on the free cloud server each network training takes ~15 s. "
@@ -627,7 +629,7 @@ if data is not None:
 # ---------------------------------------------------------------------------
 bt = st.session_state.bt
 with tab_results:
-    pre = meta.get("results")
+    pre = meta.get("results") or PRECOMPUTED.get(source)
     pre_path = Path(__file__).resolve().parent / "data" / pre if pre else None
     if pre_path is not None and pre_path.exists() and (bt is None or bt.get("key") != f"precomputed-{pre}"):
         st.markdown("**Skip the wait:** this dataset comes with a heavy study computed ahead of time with "
