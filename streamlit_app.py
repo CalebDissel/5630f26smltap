@@ -655,7 +655,7 @@ with tab_results:
             if data is not None and src.get("data_fingerprint") != data_fingerprint(data.df):
                 st.warning("Those results were computed on different data (or a different date range) than the "
                            "dataset loaded now. The tables are the file's own; charts draw the current history.")
-        elif data is not None and current_config(cols, date_range) != rcfg:
+        elif data is not None and current_config(cols, date_range).to_json() != rcfg.to_json():
             st.caption("⚠️ Settings have changed since this run. Re-run from the Models tab to update.")
         for lib, err in res.errors.items():
             st.error(f"**{lib} failed**, so its models are missing from the board. {err}")
