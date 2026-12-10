@@ -24,7 +24,8 @@ def _fmt(x: float, nd: int = 2) -> str:
 
 
 def rule_based_summary(board: pd.DataFrame, coverage: pd.DataFrame, horizon: pd.DataFrame,
-                       benchmark: Optional[str], rank_by: str, h: int, freq_label: str) -> List[str]:
+                       benchmark: Optional[str], rank_by: str, h: int, freq_label: str,
+                       verdict: Optional[dict] = None, seed_lines: Optional[List[str]] = None) -> List[str]:
     """Bullet points a non-specialist can follow. Each one is a claim the tables support."""
     out: List[str] = []
     if board.empty:
@@ -51,7 +52,7 @@ def rule_based_summary(board: pd.DataFrame, coverage: pd.DataFrame, horizon: pd.
                        "losing to 'same as last season' usually means it is over-fitting or missing a regime change.")
         elif rank_b:
             out.append(f"Every model beat the {benchmark} benchmark (ranked {rank_b} of {len(board)}). "
-                       f"The best cut its MAE by {_fmt(best.get('vs benchmark', np.nan), 0)}%.")
+                       f"The best cut its {rank_by} by {_fmt(best.get('vs benchmark', np.nan), 0)}%.")
 
     spread_col = f"{rank_by} ± windows"
     if spread_col in board.columns and len(board) > 1:
@@ -61,6 +62,11 @@ def rule_based_summary(board: pd.DataFrame, coverage: pd.DataFrame, horizon: pd.
             out.append(f"The top models are close: the gap between #1 and #2 ({_fmt(gap, 3)}) is smaller than "
                        f"how much their scores move from window to window (±{_fmt(top[spread_col].mean(), 3)}). "
                        "Treat them as a tie rather than a clear winner.")
+
+    if verdict and verdict.get("text"):
+        out.insert(1, ("⚠️ " if verdict.get("level") == "warn" else "") + verdict["text"])
+    if seed_lines:
+        out += seed_lines
 
     if "Combo" in board["Model"].values:
         r = int(board.loc[board["Model"] == "Combo", "Rank"].iloc[0])

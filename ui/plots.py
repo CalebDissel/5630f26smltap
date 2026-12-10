@@ -301,3 +301,37 @@ def seed_chart(runs: pd.DataFrame, history: pd.DataFrame, uid: str, color: str, 
         fig.add_trace(go.Scatter(x=w["ds"], y=w["median"], name=f"{model} median of seeds", legendgroup="med",
                                  showlegend=i == 0, mode="lines", line=dict(width=2, color=color)))
     return _style(fig, f"{model}: same data, same settings, different random seeds", height=420)
+
+
+def seed_score_chart(seed_table: pd.DataFrame, board: pd.DataFrame, metric: str, colors: Dict[str, str],
+                     benchmark: Optional[str]) -> go.Figure:
+    """One dot per seed for each network, its median as a bar, and every other model's score as a
+    thin vertical line: does the seed-to-seed spread overlap the models it is compared with?"""
+    fig = go.Figure()
+    nets = list(dict.fromkeys(seed_table["Model"]))
+    others = board[~board["Model"].isin(nets) & board[metric].notna()]
+    # reference lines: the benchmark and the three best other models (more would bury the dots)
+    keep = list(others.sort_values(metric)["Model"].head(3)) + ([benchmark] if benchmark else [])
+    others = others[others["Model"].isin(keep)]
+    for _, r in others.iterrows():
+        is_bench = r["Model"] == benchmark
+        fig.add_vline(x=r[metric], line=dict(color=MUTED if is_bench else AXIS, width=1,
+                                             dash="dot" if is_bench else "solid"))
+        fig.add_annotation(x=r[metric], y=1.0, yref="paper", text=r["Model"], showarrow=False, textangle=-90,
+                           xanchor="left", yanchor="top", font=dict(size=10, color=INK_2))
+    for i, net in enumerate(nets):
+        g = seed_table[seed_table["Model"] == net]
+        c = colors.get(net, SERIES[0])
+        c = SERIES[i % len(SERIES)] if c == MUTED else c
+        fig.add_trace(go.Scatter(x=g[metric], y=[net] * len(g), mode="markers", name=net,
+                                 marker=dict(size=10, color=_hex_to_rgba(c, 0.75), line=dict(width=1, color=c)),
+                                 text=[f"seed {s}" for s in g["Seed"]],
+                                 hovertemplate="%{text}: %{x:.3f}<extra>" + net + "</extra>", showlegend=False))
+        med = float(np.median(g[metric]))
+        fig.add_trace(go.Scatter(x=[med], y=[net], mode="markers", marker=dict(symbol="line-ns", size=22,
+                                 line=dict(width=3, color=INK)), name="median of seeds", showlegend=net == nets[0],
+                                 hovertemplate=f"median: {med:.3f}<extra>{net}</extra>"))
+    fig.update_xaxes(title=f"{metric} (each dot = one seed; lower is better)")
+    fig = _style(fig, f"{metric} of every training run, against the best other models", height=200 + 70 * len(nets))
+    fig.update_layout(hovermode="closest")
+    return fig

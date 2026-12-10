@@ -20,7 +20,8 @@ SAMPLES = {
         # settings applied when this dataset is first loaded (the app's defaults otherwise)
         "defaults": {"transform": "log", "h": 12, "n_windows": 3,
                      "stats_models": ["seasonal_naive", "naive", "auto_arima", "auto_ets", "auto_theta", "mstl"],
-                     "ml_models": ["lightgbm", "ridge"], "nn_models": ["nhits", "lstm"]},
+                     "ml_models": ["lightgbm", "ridge"], "nn_models": ["nhits", "lstm"],
+                     "output_setup": "recursive", "nn_seeds": 5},
         "about": (
             "New questions asked each month on four Stack Exchange sites, from the official Stack Exchange API. "
             "Math Stack Exchange is homework-to-undergrad level; MathOverflow is research mathematics; "
@@ -38,7 +39,8 @@ SAMPLES = {
         "focus": "Mathematics",
         "defaults": {"transform": "log", "h": 13, "n_windows": 4,
                      "stats_models": ["seasonal_naive", "naive", "auto_ets", "auto_theta", "mstl"],
-                     "ml_models": ["lightgbm"], "nn_models": ["nhits"]},
+                     "ml_models": ["lightgbm"], "nn_models": ["nhits"],
+                     "output_setup": "recursive", "nn_seeds": 3},
         "about": "The same four sites at weekly resolution: more data points, and a 52-week season.",
     },
     "airline": {

@@ -86,9 +86,11 @@ def leaderboard(
         rank_by = "MAE"
     board[f"{rank_by} ± windows"] = board["Model"].map(spread[rank_by]) if rank_by in spread.columns else np.nan
 
-    if benchmark and benchmark in models and "MAE" in board.columns:
-        bench_mae = board.loc[board["Model"] == benchmark, "MAE"].iloc[0]
-        board["vs benchmark"] = (1 - board["MAE"] / bench_mae) * 100  # % lower MAE than the benchmark
+    if benchmark and benchmark in models:
+        # on the ranking metric: with several series, pooled MAE is mostly the biggest series' MAE,
+        # which is exactly why MASE ranks the board. The comparison has to use the same yardstick.
+        bench = board.loc[board["Model"] == benchmark, rank_by].iloc[0]
+        board["vs benchmark"] = (1 - board[rank_by] / bench) * 100  # % lower {rank_by} than the benchmark
     board = board.sort_values(rank_by, na_position="last").reset_index(drop=True)
     board.insert(0, "Rank", np.arange(1, len(board) + 1))
     return board
@@ -127,14 +129,41 @@ def horizon_profile(cv: pd.DataFrame, models: List[str]) -> pd.DataFrame:
     return prof.melt(id_vars="step", var_name="Model", value_name="relative MAE" if multi else "MAE")
 
 
-def add_combination(cv: pd.DataFrame, models: List[str], exclude: List[str]) -> tuple[pd.DataFrame, Optional[str]]:
-    """Add 'Combo': the plain average of every model except the benchmarks.
+def add_combination(cv: pd.DataFrame, members: List[str], name: str = "Combo") -> tuple[pd.DataFrame, Optional[str]]:
+    """Add a plain average of `members` (every non-benchmark model of one setup).
 
-    It averages ALL the models (no picking the best ones on these same windows, which would flatter it),
+    It averages ALL of them (no picking the best ones on these same windows, which would flatter it),
     so its score is honest. Averaging forecasts tends to cancel out individual models' errors."""
-    members = [m for m in models if m not in exclude]
     if len(members) < 2:
         return cv, None
     out = cv.copy()
-    out["Combo"] = out[members].mean(axis=1)
-    return out, "Combo"
+    out[name] = out[members].mean(axis=1)
+    return out, name
+
+
+def strategy_effect(board: pd.DataFrame, wm: pd.DataFrame, specs: dict, rank_by: str) -> pd.DataFrame:
+    """For every ML/network model that ran BOTH ways: its score recursive vs direct, on the same windows.
+
+    'Direct better in' counts the (series, window) pairs where the direct version had the lower error:
+    a paired comparison, so the difficulty of each window cancels out.
+    """
+    pairs: Dict[tuple, Dict[str, str]] = {}
+    for name, sp in specs.items():
+        if sp.library in ("MLForecast", "NeuralForecast") and sp.strategy in ("recursive", "direct"):
+            pairs.setdefault((sp.library, sp.key), {})[sp.strategy] = name
+    score = board.set_index("Model")[rank_by] if rank_by in board.columns else pd.Series(dtype=float)
+    w = wm[wm["metric"] == rank_by]
+    rows = []
+    for (lib, _), d in pairs.items():
+        if not {"recursive", "direct"} <= set(d) or d["recursive"] not in score or d["direct"] not in score:
+            continue
+        rec, dirn = score[d["recursive"]], score[d["direct"]]
+        diff = (w[d["direct"]] - w[d["recursive"]]).dropna()
+        base = d["recursive"].rsplit("-", 1)[0]
+        rows.append({"Model": base, "Library": lib,
+                     f"{rank_by} recursive": rec,
+                     f"{rank_by} direct / multi-output": dirn,
+                     "Direct − recursive": dirn - rec,
+                     "% change": (dirn / rec - 1) * 100 if rec else np.nan,
+                     "Direct better in": f"{int((diff < 0).sum())}/{len(diff)} series × windows"})
+    return pd.DataFrame(rows)

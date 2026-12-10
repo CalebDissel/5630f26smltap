@@ -578,14 +578,28 @@ def evaluate_forecasts(
 # =============================================================================
 # MULTI-MODEL API (added for the final project)
 # -----------------------------------------------------------------------------
-# Several networks in one NeuralForecast object, back-tested on the same
-# windows as StatsForecast and MLForecast. Intervals come from the loss:
-# with MQLoss each network learns the 10th/90th (and 2.5th/97.5th) percentiles
-# next to the median, so one training run gives a forecast AND its band.
+# Several networks back-tested on the SAME windows as StatsForecast and
+# MLForecast, with either multi-step strategy and several random seeds.
+#
+#   strategy='direct'    one network with h outputs forecasts all h steps at once
+#                        (multi-output, the default for NeuralForecast models)
+#   strategy='recursive' a one-step network (h=1) is fed its own forecast h times,
+#                        the same loop this module's multi_step_forecast() uses for
+#                        MLP/NHITS. LSTM/GRU use the same loop (not recurrent=True), so
+#                        every recursive network works exactly the same way.
+#
+# The window loop is written here instead of calling NeuralForecast.cross_validation
+# because that method WARM-STARTS each refit from the previous window's weights,
+# while StatsForecast and MLForecast refit from scratch. Here every refit starts
+# from the same freshly initialised network, so "retrain at every cutoff" means the
+# same thing for all three libraries. The windows come from utilsforecast's
+# backtest_splits, the splitter NeuralForecast itself uses.
 # =============================================================================
 
+import copy
 import logging
 from neuralforecast.losses.pytorch import MQLoss
+from utilsforecast.processing import backtest_splits
 
 # Lightning prints a banner on every fit; the app has its own progress messages.
 for _name in ("lightning", "lightning.pytorch", "lightning_fabric", "pytorch_lightning"):
@@ -595,26 +609,32 @@ NF_DOCS = "https://nixtlaverse.nixtla.io/neuralforecast/models"
 
 NEURAL_MODELS = {
     "lstm": {
-        "label": "LSTM", "alias": "LSTM", "docs": NF_DOCS + ".lstm.html", "recurrent_ok": True,
+        "label": "LSTM", "alias": "LSTM", "docs": NF_DOCS + ".lstm.html",
         "about": "Long short-term memory network (Module 7): gates decide what to remember across time steps.",
     },
     "gru": {
-        "label": "GRU", "alias": "GRU", "docs": NF_DOCS + ".gru.html", "recurrent_ok": True,
+        "label": "GRU", "alias": "GRU", "docs": NF_DOCS + ".gru.html",
         "about": "A lighter LSTM with two gates instead of three. Often just as accurate, faster to train.",
     },
     "mlp": {
-        "label": "MLP", "alias": "MLP", "docs": NF_DOCS + ".mlp.html", "recurrent_ok": False,
+        "label": "MLP", "alias": "MLP", "docs": NF_DOCS + ".mlp.html",
         "about": "A plain feed-forward network on the last input_size values (Module 6). No memory of order beyond the window.",
     },
     "nhits": {
-        "label": "NHITS", "alias": "NHITS", "docs": NF_DOCS + ".nhits.html", "recurrent_ok": False,
+        "label": "NHITS", "alias": "NHITS", "docs": NF_DOCS + ".nhits.html",
         "about": "Stacks of MLPs that each forecast at a different time scale (smooth trend → fine detail), then add up.",
     },
     "nbeats": {
-        "label": "NBEATS", "alias": "NBEATS", "docs": NF_DOCS + ".nbeats.html", "recurrent_ok": False,
+        "label": "NBEATS", "alias": "NBEATS", "docs": NF_DOCS + ".nbeats.html",
         "about": "Trend and seasonality stacks whose outputs are polynomial and Fourier curves: an interpretable deep model.",
     },
 }
+
+SEED_TAG = "#s"   # 'LSTM#s43' = the LSTM trained with random seed 43
+
+
+def seed_alias(name: str, seed: int) -> str:
+    return f"{name}{SEED_TAG}{int(seed)}"
 
 
 def build_neural_models(
@@ -625,43 +645,53 @@ def build_neural_models(
     max_steps: int = 300,
     learning_rate: float = 1e-3,
     hidden_size: int = 64,
-    strategy: str = "multi_output",
-    seed: int = 42,
+    strategy: str = "direct",
+    seeds: Optional[List[int]] = None,
+    name_suffix: str = "",
     accelerator: Optional[str] = None,
+    seed: Optional[int] = None,
 ) -> list:
-    """NeuralForecast model objects for the app's model keys.
+    """Unfitted NeuralForecast models: every selected network × every seed.
 
-    strategy='multi_output' (default): one network outputs all h steps at once.
-    strategy='recursive': LSTM/GRU use recurrent=True (trained one step ahead, fed their own
-    forecasts h times). MLP/NHITS/NBEATS have no recurrent mode, so they stay multi-output.
+    strategy='direct' builds networks with h outputs; 'recursive' builds one-step networks (h=1)
+    that cross_validate_neural / forecast_neural roll forward h times. Both use the same loss:
+    MQLoss (median + interval quantiles) when levels are given, else MAE, so the point forecast is
+    a median either way. With several seeds each copy is aliased 'LSTM#s42', 'LSTM#s43', ...
     """
+    if strategy == "multi_output":      # older configs
+        strategy = "direct"
+    if seeds is None:
+        seeds = [42 if seed is None else int(seed)]
     loss = MQLoss(level=list(level)) if level else MAE()
-    common = dict(
-        h=h, input_size=input_size, loss=loss, max_steps=max_steps, learning_rate=learning_rate,
-        scaler_type="robust", random_seed=seed, batch_size=32,
-        accelerator=accelerator or default_accelerator(),
-        # keep the app quiet and avoid writing checkpoints/logs to disk on Streamlit Cloud
-        enable_progress_bar=False, enable_model_summary=False, logger=False, enable_checkpointing=False,
-    )
-    recurrent = strategy == "recursive"
+    out_h = 1 if strategy == "recursive" else h
     models = []
-    for key in selected:
-        if key not in NEURAL_MODELS:
-            raise ValueError(f"Unknown NeuralForecast model '{key}'. Options: {list(NEURAL_MODELS)}")
-        alias = NEURAL_MODELS[key]["alias"]
-        if key == "lstm":
-            models.append(LSTM(**common, recurrent=recurrent, encoder_n_layers=1,
-                               encoder_hidden_size=hidden_size, decoder_hidden_size=hidden_size, alias=alias))
-        elif key == "gru":
-            models.append(GRU(**common, recurrent=recurrent, encoder_n_layers=1,
-                              encoder_hidden_size=hidden_size, decoder_hidden_size=hidden_size, alias=alias))
-        elif key == "mlp":
-            models.append(MLP(**common, num_layers=2, hidden_size=hidden_size * 2, alias=alias))
-        elif key == "nhits":
-            models.append(NHITS(**common, mlp_units=[[hidden_size * 2, hidden_size * 2]] * 3, alias=alias))
-        elif key == "nbeats":
-            models.append(NBEATS(**common, stack_types=["identity", "trend", "seasonality"],
-                                 mlp_units=[[hidden_size * 2, hidden_size * 2]] * 3, alias=alias))
+    for s in seeds:
+        common = dict(
+            h=out_h, input_size=input_size, loss=copy.deepcopy(loss), max_steps=max_steps,
+            learning_rate=learning_rate, scaler_type="robust", random_seed=int(s), batch_size=32,
+            accelerator=accelerator or default_accelerator(),
+            # keep the app quiet and avoid writing checkpoints/logs to disk on Streamlit Cloud
+            enable_progress_bar=False, enable_model_summary=False, logger=False, enable_checkpointing=False,
+        )
+        for key in selected:
+            if key not in NEURAL_MODELS:
+                raise ValueError(f"Unknown NeuralForecast model '{key}'. Options: {list(NEURAL_MODELS)}")
+            alias = NEURAL_MODELS[key]["alias"] + name_suffix
+            if len(seeds) > 1:
+                alias = seed_alias(alias, s)
+            if key == "lstm":
+                models.append(LSTM(**common, encoder_n_layers=1, encoder_hidden_size=hidden_size,
+                                   decoder_hidden_size=hidden_size, alias=alias))
+            elif key == "gru":
+                models.append(GRU(**common, encoder_n_layers=1, encoder_hidden_size=hidden_size,
+                                  decoder_hidden_size=hidden_size, alias=alias))
+            elif key == "mlp":
+                models.append(MLP(**common, num_layers=2, hidden_size=hidden_size * 2, alias=alias))
+            elif key == "nhits":
+                models.append(NHITS(**common, mlp_units=[[hidden_size * 2, hidden_size * 2]] * 3, alias=alias))
+            elif key == "nbeats":
+                models.append(NBEATS(**common, stack_types=["identity", "trend", "seasonality"],
+                                     mlp_units=[[hidden_size * 2, hidden_size * 2]] * 3, alias=alias))
     return models
 
 
@@ -671,32 +701,91 @@ def _rename_median(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(columns={c: c[: -len("-median")] for c in df.columns if c.endswith("-median")})
 
 
+def _alias(model) -> str:
+    return getattr(model, "alias", None) or type(model).__name__
+
+
+def _fit(model, df: pd.DataFrame, freq: str) -> NeuralForecast:
+    """Fit a FRESH copy of an unfitted model. The weights were initialised (with its random_seed) when
+    the model object was built, so every copy starts from exactly the same network."""
+    nf = NeuralForecast(models=[copy.deepcopy(model)], freq=freq)
+    nf.fit(df=df)
+    return nf
+
+
+def _forecast_path(nf: NeuralForecast, history: pd.DataFrame, h: int, name: str, recursive: bool) -> pd.DataFrame:
+    """The next h periods after `history` from a fitted model.
+
+    direct:    one forward pass returns all h steps (and the interval quantiles).
+    recursive: predict one step, append that forecast to the history as if it were data, repeat h
+               times. Only the median is fed back, and no intervals are returned: one-step quantiles
+               fed their own forecasts ignore the error that builds up over the steps.
+    """
+    if not recursive:
+        return _rename_median(nf.predict(df=history))
+    hist = history[["unique_id", "ds", "y"]].copy()
+    steps = []
+    for _ in range(h):
+        p = _rename_median(nf.predict(df=hist))[["unique_id", "ds", name]]
+        steps.append(p)
+        hist = pd.concat([hist, p.rename(columns={name: "y"})], ignore_index=True)
+    return pd.concat(steps, ignore_index=True)
+
+
 def cross_validate_neural(
     df: pd.DataFrame,
     models: list,
     freq: str,
+    h: int,
     n_windows: int,
     step_size: int,
+    strategy: str = "direct",
     refit: Union[bool, int] = True,
+    progress: Optional[Any] = None,
 ) -> pd.DataFrame:
     """Rolling-origin back-test of every network on the same windows as the other libraries.
 
-    The horizon comes from the models themselves (h is set when each network is built).
-    refit=True retrains every network at every cutoff (honest, slower); refit=False trains once
-    on the first window's data and slides through the rest.
+    refit=True retrains every network from its initial weights at every cutoff; refit=False trains
+    once on the first window's data and reuses it (its inputs still slide forward with the real data).
 
-    Docs: https://nixtlaverse.nixtla.io/neuralforecast/core.html#neuralforecast-cross_validation
+    Returns unique_id, ds, cutoff, y and one column per model (+ -lo-/-hi- for direct networks).
     """
-    nf = NeuralForecast(models=models, freq=freq)
-    cv = nf.cross_validation(df=df, n_windows=n_windows, step_size=step_size, refit=refit)
-    return _rename_median(cv)
+    recursive = strategy == "recursive"
+    df = df.sort_values(["unique_id", "ds"]).reset_index(drop=True)
+    splits = list(backtest_splits(df, n_windows=n_windows, h=h, id_col="unique_id", time_col="ds",
+                                  freq=freq, step_size=step_size))
+    per_model = []
+    total = max(len(models) * len(splits), 1)
+    for mi, model in enumerate(models):
+        name = _alias(model)
+        nf, windows = None, []
+        for wi, (cutoffs, train, valid) in enumerate(splits):
+            if progress:
+                progress(f"{name}: window {wi + 1}/{len(splits)}", (mi * len(splits) + wi) / total)
+            if nf is None or refit is True or (refit and wi % int(refit) == 0):
+                nf = _fit(model, train, freq)
+            path = _forecast_path(nf, train, h, name, recursive)
+            path = path.merge(cutoffs, on="unique_id", how="left")
+            windows.append(path)
+        per_model.append(pd.concat(windows, ignore_index=True))
+    keys = ["unique_id", "ds", "cutoff"]
+    out = per_model[0]
+    for p in per_model[1:]:
+        out = out.merge(p, on=keys, how="outer")
+    out = out.merge(df[["unique_id", "ds", "y"]], on=["unique_id", "ds"], how="left")
+    return out[keys + ["y"] + [c for c in out.columns if c not in keys + ["y"]]]
 
 
-def forecast_neural(df: pd.DataFrame, models: list, freq: str) -> pd.DataFrame:
+def forecast_neural(df: pd.DataFrame, models: list, freq: str, h: Optional[int] = None,
+                    strategy: str = "direct") -> pd.DataFrame:
     """Fit every network on ALL the data and forecast h periods into the future."""
-    nf = NeuralForecast(models=models, freq=freq)
-    nf.fit(df=df)
-    return _rename_median(nf.predict())
+    recursive = strategy == "recursive"
+    out = None
+    for model in models:
+        nf = _fit(model, df, freq)
+        path = _forecast_path(nf, df, int(h or model.h), _alias(model), recursive)
+        out = path if out is None else out.merge(path, on=["unique_id", "ds"], how="outer")
+    return out
 
 
 # Example usage functions

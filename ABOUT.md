@@ -31,6 +31,17 @@ the cutoff moves forward and it repeats. Several windows give a spread of errors
 unlucky) test set. All three Nixtla libraries call the same `cross_validation(h, n_windows, step_size)`, so
 every model is scored on identical windows.
 
+**Apples to apples.** Every model is scored on the same forecast points (checked, not assumed), with the
+same transform, the same refit rule and the same metric. The **multi-step strategy** is matched too: by default
+every model forecasts *recursively*, one step at a time feeding its own forecasts forward, which is how ARIMA
+and ETS work. Choose *Direct / multi-output* or *Both* under Models to see what learning the *h*-step targets
+directly is worth. The results tab lists, per model, what still differs by design (inputs, loss, local vs global
+fit, intervals).
+
+**Seeds.** A network's score depends on its random starting weights, so each network is trained with several
+seeds. Its leaderboard score is the mean over seeds; the median, standard deviation, quartiles, range and a 95%
+confidence interval sit next to it, with the rank each single run would have had.
+
 **The benchmark.** Seasonal Naive ("next January = last January") is always on the board. A model that can't
 beat it isn't adding anything.
 
@@ -65,14 +76,16 @@ overconfident; much more means its bands are needlessly wide.
 - **Residual diagnostics:** what's left after the model. It should look like noise; a significant Ljung-Box test
   means the model missed structure.
 - **Network variability:** the same network trained with different random seeds. A wide band means one run's
-  score is partly luck.
+  score is partly luck. The seed chart puts every run's score next to the other models': if the dots straddle
+  a rival's line, the network isn't reliably better than it.
 
 ### The models
 
 - **StatsForecast:** Seasonal Naive, Naive, Random Walk with Drift, AutoARIMA, Custom ARIMA, AutoETS, AutoTheta, MSTL
 - **MLForecast:** LightGBM, XGBoost, Random Forest, Ridge, on lag, rolling-mean and calendar features,
   with recursive or direct (one model per step) strategies
-- **NeuralForecast:** LSTM, GRU, MLP, NHITS, NBEATS, with intervals from a multi-quantile loss
+- **NeuralForecast:** LSTM, GRU, MLP, NHITS, NBEATS, multi-output or recursive (one-step network fed back),
+  several seeds each, with intervals from a multi-quantile loss
 
 Built by Caleb Dissel for DATA 5630 Deep Forecasting (Dr. Pedram Jahangiry, Utah State University), on the
 course's Nixtla + Streamlit template.

@@ -10,7 +10,19 @@ import json
 from dataclasses import asdict, dataclass, field, fields
 from typing import List, Optional
 
-CONFIG_VERSION = 1
+CONFIG_VERSION = 2
+
+# How every ML and network model turns one fitted model into an h-step forecast.
+#   recursive: one-step models fed their own forecasts (what ARIMA/ETS do, so ALL models match)
+#   direct:    h-step targets learned directly (ML: one model per step; networks: h outputs)
+#   both:      every ML/network model runs both ways, side by side, on the same windows
+#   custom:    use ml_strategy / nn_strategy below (the per-library switches)
+OUTPUT_SETUPS = {
+    "recursive": "Recursive for every model (matched)",
+    "direct": "Direct / multi-output for every ML and network model (matched)",
+    "both": "Both, side by side (shows what the strategy itself is worth)",
+    "custom": "Custom: set each library separately (can be mixed)",
+}
 
 
 @dataclass
@@ -25,6 +37,7 @@ class ForecastConfig:
     transform: str = "none"                 # none | log | boxcox  (applied to y for every model)
 
     # --- back-test --------------------------------------------------------
+    output_setup: str = "recursive"         # recursive | direct | both | custom  (see OUTPUT_SETUPS)
     h: int = 12                             # forecast horizon (periods)
     n_windows: int = 3                      # rolling-origin windows
     step_size: Optional[int] = None         # periods between cutoffs; None = h (windows don't overlap)
@@ -39,7 +52,7 @@ class ForecastConfig:
 
     # --- MLForecast -------------------------------------------------------
     ml_models: List[str] = field(default_factory=lambda: ["lightgbm"])
-    ml_strategy: str = "recursive"          # recursive | direct
+    ml_strategy: str = "recursive"          # recursive | direct   (used when output_setup = custom)
     ml_n_lags: Optional[int] = None         # None = one season of lags (capped at 12)
     ml_rolling: Optional[List[int]] = None  # rolling-mean windows on lag 1; None = automatic
     ml_date_features: bool = True
@@ -49,7 +62,8 @@ class ForecastConfig:
 
     # --- NeuralForecast ---------------------------------------------------
     nn_models: List[str] = field(default_factory=lambda: ["lstm"])
-    nn_strategy: str = "multi_output"       # multi_output | recursive
+    nn_strategy: str = "multi_output"       # multi_output | recursive   (used when output_setup = custom)
+    nn_seeds: int = 3                       # each network is trained with seeds seed, seed+1, ...
     nn_input_size: Optional[int] = None     # None = 2 seasons (or 2*h if larger), capped by data
     nn_max_steps: int = 300
     nn_hidden: int = 64
@@ -60,6 +74,19 @@ class ForecastConfig:
     # ------------------------------------------------------------------
     def effective_step(self) -> int:
         return int(self.step_size or self.h)
+
+    def strategies(self) -> dict:
+        """{'ml': [...], 'nn': [...]} with 'recursive' and/or 'direct' for each library."""
+        if self.output_setup == "both":
+            return {"ml": ["recursive", "direct"], "nn": ["recursive", "direct"]}
+        if self.output_setup in ("recursive", "direct"):
+            return {"ml": [self.output_setup], "nn": [self.output_setup]}
+        return {"ml": [self.ml_strategy],
+                "nn": ["recursive" if self.nn_strategy == "recursive" else "direct"]}
+
+    def seed_list(self) -> List[int]:
+        """The seeds every network is trained with: the base seed and the next nn_seeds - 1."""
+        return [int(self.seed) + i for i in range(max(int(self.nn_seeds), 1))]
 
     def to_json(self) -> str:
         return json.dumps({"app": "nixtla-forecast-studio", "version": CONFIG_VERSION, "config": asdict(self)},
@@ -77,6 +104,10 @@ class ForecastConfig:
         if not isinstance(raw, dict):
             raise ValueError("That JSON doesn't look like a saved forecast configuration.")
         known = {f.name for f in fields(cls)}
+        version = payload.get("version", 1) if isinstance(payload, dict) else 1
+        if version < 2:
+            # saved before the matched output setup and seed statistics existed: reproduce that run
+            raw = {**raw, "output_setup": raw.get("output_setup", "custom"), "nn_seeds": raw.get("nn_seeds", 1)}
         cfg = cls(**{k: v for k, v in raw.items() if k in known})
         cfg.validate()
         return cfg
@@ -93,5 +124,9 @@ class ForecastConfig:
             raise ValueError(f"Unknown ML strategy '{self.ml_strategy}'.")
         if self.nn_strategy not in ("multi_output", "recursive"):
             raise ValueError(f"Unknown network strategy '{self.nn_strategy}'.")
+        if self.output_setup not in OUTPUT_SETUPS:
+            raise ValueError(f"Unknown output setup '{self.output_setup}'.")
+        if not (1 <= int(self.nn_seeds) <= 20):
+            raise ValueError("Use between 1 and 20 seeds per network.")
         if any(not (50 <= int(l) < 100) for l in self.levels):
             raise ValueError("Interval levels must be between 50 and 99.")

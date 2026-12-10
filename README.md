@@ -23,11 +23,11 @@ The app works on **any** CSV with a date column and a numeric column, one series
 | **Data** | Upload a CSV (or pick a built-in dataset), choose the date / target / optional series-ID columns, pick how gaps are filled, and filter the date range. Every cleaning step is reported in plain language. |
 | **Explore** | STL decomposition with trend and seasonal strength, ADF + KPSS stationarity tests with a combined verdict, ACF/PACF, a seasonal profile by year, and a before/after preview of log, Box-Cox and differencing. |
 | **Models** | Back-test settings (horizon, windows, step, refit, interval levels, transform) and model choices from all three libraries, each linked to its documentation. Custom ARIMA orders sit next to AutoARIMA. |
-| **Back-test results** | A leaderboard averaged over windows, with the Seasonal Naive benchmark always present, a forecast combination, a plain-English summary, the top models plotted against the actuals, error by window and by forecast step, interval coverage, and the best model per series. |
+| **Back-test results** | An **apples-to-apples check** (same test points, transform, refit rule and strategy for every model, plus a per-model table of what still differs), a leaderboard averaged over windows with each model's multi-step strategy, the Seasonal Naive benchmark always present, a forecast combination, **seed statistics for every network** (mean, median, SD, quartiles, 95% CI, rank range), what the strategy itself is worth when models run both ways, the top models against the actuals, error by window and by step, interval coverage, and the best model per series. |
 | **Forecast** | Refit the chosen models on all the data and forecast the real future with 80/95% bands. |
-| **Diagnostics** | Residual plot, residual ACF, Ljung-Box and normality tests with a verdict, plus **network variability**: the same network trained with several seeds. |
+| **Diagnostics** | Residual plot, residual ACF, Ljung-Box and normality tests with a verdict, plus **network variability**: every seed's forecasts and scores from the back-test. |
 | **Code** | "Show me the code": the current settings as a standalone Nixtla script. |
-| Sidebar | Save and reload the full configuration as JSON. |
+| Sidebar | Where the app is computing (cloud or your computer), save/reload the configuration as JSON, and load a results file computed on your own machine. |
 
 ## Architecture
 
@@ -41,7 +41,11 @@ streamlit_app.py            the user interface only (tabs, widgets, charts)
 │
 ├── core/                   everything that isn't a model or a widget
 │   ├── data_loader.py          read any CSV → validated, regular unique_id/ds/y table (DataError messages)
-│   ├── backtest.py             runs the three libraries on identical windows, merges, scores
+│   ├── backtest.py             runs the three libraries on identical (checked) windows, merges, scores
+│   ├── design.py               what each model did: strategy, inputs, loss, fit, intervals, seeds
+│   ├── seeds.py                seed statistics for the networks
+│   ├── results_io.py           save / load a finished back-test as a safe .zip (JSON + Parquet)
+│   ├── runtime.py              cloud or local?
 │   ├── metrics.py              per-window MAE/RMSE/MAPE/sMAPE/MASE, leaderboard, coverage, error by step
 │   ├── transforms.py           log / Box-Cox applied before modeling and undone before scoring
 │   ├── eda.py                  STL, strength, ACF/PACF, ADF+KPSS verdict, seasonal profile
@@ -52,6 +56,7 @@ streamlit_app.py            the user interface only (tabs, widgets, charts)
 │   └── samples.py              built-in datasets
 ├── ui/plots.py             all Plotly charts (one palette; a model keeps its color everywhere)
 ├── ui/jobs.py              long runs as server-side background jobs that survive reloads
+├── run_local.py            run the app, or a heavy back-test, on your own computer
 ├── scripts/fetch_stackexchange.py   rebuilds the showcase data from the Stack Exchange API
 ├── data/                   showcase + sample CSVs
 └── tests/                  pytest checks for data validation and the back-test engine
@@ -69,12 +74,49 @@ All three read the same long table, `unique_id | ds | y`, and all three expose t
    lag; *direct* trains one model per step ahead (`max_horizon=h`). Intervals are conformal: errors measured on
    held-back windows.
 3. **NeuralForecast** trains **one global network** on sliding input windows. Multi-output networks emit all
-   *h* steps at once; LSTM/GRU can also run recursively (`recurrent=True`). Intervals come from training on a
-   multi-quantile loss (`MQLoss`), so one fit produces the median and the bands.
+   *h* steps at once; recursive networks are one-step networks (h=1) fed their own median forecast *h* times,
+   the same loop the course template uses for MLP/NHITS. Intervals come from training on a multi-quantile loss
+   (`MQLoss`), so one fit produces the median and the bands.
 
-`core/backtest.py` calls each library's `cross_validation` with the same `h`, `n_windows` and `step_size`,
-merges the results on `(unique_id, ds, cutoff)`, and scores everything with **utilsforecast**, the scorer the
-three share. MASE uses each window's own training data for its scale, so no test data leaks into the metric.
+`core/backtest.py` runs every library on the same `h`, `n_windows` and `step_size`, **checks** that every run
+forecast exactly the same `(unique_id, ds, cutoff)` points (instead of letting an inner join silently drop
+some), merges them, and scores everything with **utilsforecast**, the scorer the three share. MASE uses each
+window's own training data for its scale, so no test data leaks into the metric.
+
+### Apples to apples: multi-step strategy and seeds
+
+A model can turn one fit into an *h*-step forecast in two ways. **Recursive**: forecast one step, feed that
+forecast back in, repeat *h* times. **Direct / multi-output**: learn the *h*-step targets directly (MLForecast
+trains one model per step; a network has *h* output nodes). At *h* = 1 they are the same thing.
+
+ARIMA and ETS are recursive by construction and StatsForecast has no direct mode, so a leaderboard that mixes
+a recursive LightGBM with a multi-output NHITS compares the strategy as much as the model. The **Multi-step
+strategy** setting fixes that:
+
+| Setting | ML models | Networks | Classical |
+|---|---|---|---|
+| Recursive for every model (default) | recursive | one-step network, fed back | recursive |
+| Direct / multi-output | one model per step | *h* outputs | recursive (no direct mode exists) |
+| Both, side by side | both (`-rec`, `-dir`) | both (`-rec`, `-MO`) | recursive |
+| Custom | per-library switch | per-library switch | recursive |
+
+The leaderboard shows each model's strategy, the app says whether the board is matched, and **Both** adds a
+table of what the strategy is worth for each model (a paired comparison on the same windows) plus a view of
+each matched setup on its own.
+
+**Seeds.** A network starts from random weights, so one training run is one draw. Each network is trained with
+*N* seeds (seed, seed+1, …); every seed is scored exactly like any other model, and the network's leaderboard
+score is the **mean over seeds**, with the median and SD beside it. A seed table adds quartiles, range, a 95%
+confidence interval for the mean, the rank each single run would have had, and how often the network beats the
+benchmark and the best non-network model.
+
+**Refits.** NeuralForecast's own `cross_validation(refit=True)` warm-starts each window from the previous
+window's weights, while StatsForecast and MLForecast refit from scratch. The app runs the network windows itself
+(with utilsforecast's `backtest_splits`, the same splitter) so every refit starts from the network's initial
+weights, like everyone else's.
+
+Still different by design, and listed per model in the app: what each model sees (whole history, lags, or a
+look-back window), the loss it was trained on, local vs global fits, and how its intervals are made.
 
 ### Design choices worth knowing
 
@@ -98,8 +140,24 @@ git clone https://github.com/CalebDissel/5630f26smltap.git
 cd 5630f26smltap
 conda create -n nixtla python=3.12 -y && conda activate nixtla
 pip install -r requirements.txt
-streamlit run streamlit_app.py
+python run_local.py app          # same as: streamlit run streamlit_app.py
 ```
+
+### Heavy back-tests on your computer, viewed in the deployed app
+
+Many seeds × both strategies can take several minutes on the free cloud server. Run them on your own machine:
+
+1. In the app, set up the run and click **Save this configuration** (or the download in **Models → Run this
+   back-test on your own computer**, which also shows the exact command).
+2. ```bash
+   python run_local.py backtest --config ~/Downloads/forecast_config.json --sample stackexchange_monthly
+   # or --data my_data.csv; add --seeds 10 or --setup both to go heavier
+   ```
+3. Upload the `results.zip` it writes in the deployed app: **sidebar → Load back-test results**. The
+   leaderboard, seed statistics, charts and diagnostics all appear, and the Forecast tab can still refit.
+
+The file is JSON + Parquet only (nothing in it is executed), so loading an uploaded file is safe. Any back-test
+run in the app can also be saved the same way from the Back-test results tab.
 
 On a Mac, if XGBoost or LightGBM fail to import with `libomp.dylib`, run `brew install libomp`
 (see the course's [Nixtla setup guide](https://github.com/PJalgotrader/Deep_forecasting-USU/tree/main/Lectures%20and%20codes/miscellaneous/nixtla)).
