@@ -109,6 +109,18 @@ def apply_config_upload() -> None:
     st.session_state["cfg_msg"] = ("success", "Configuration loaded. Settings below now match the file.")
 
 
+def where_computed(man: dict) -> str:
+    c = man.get("computed_on") or "another machine"
+    return {"local": "a local computer (run_local.py)", "cloud": "the cloud server"}.get(c, c)
+
+
+def load_results_blob(blob: bytes, key: str) -> None:
+    res, cfg, man = load_result(blob)
+    st.session_state.bt = {"result": res, "cfg": cfg, "key": key, "source": man}
+    st.session_state.bt_job = st.session_state.fc_job = None
+    st.session_state.fc = None
+
+
 def apply_results_upload() -> None:
     """Callback: load a results .zip written by run_local.py (or saved from this app)."""
     up = st.session_state.get("res_upload")
@@ -123,8 +135,7 @@ def apply_results_upload() -> None:
     st.session_state.bt_job = st.session_state.fc_job = None
     st.session_state.fc = None
     machine = man.get("machine", {})
-    st.session_state["res_msg"] = ("success", f"Loaded {len(res.models)} models, computed on "
-                                   f"{'your computer' if man.get('computed_on') == 'local' else man.get('computed_on') or 'another machine'}"
+    st.session_state["res_msg"] = ("success", f"Loaded {len(res.models)} models, computed on {where_computed(man)}"
                                    f" ({machine.get('platform', '?')}, {machine.get('cpus', '?')} CPUs). "
                                    "Open the Back-test results tab.")
 
@@ -553,8 +564,11 @@ with tab_models:
         if problem:
             st.error(problem)
         run = st.button("▶ Run back-test", type="primary", disabled=bool(problem) or (n_s + n_m + n_n == 0))
-        st.caption(("About a minute without networks; networks add a few seconds per training run. " if n_fits else
-                    "About a minute on Streamlit Cloud. ") + "It runs on the server, so you can switch tabs, "
+        if meta.get("results"):
+            st.caption("📂 In a hurry? The Back-test results tab can load a precomputed study of this dataset "
+                       "(both strategies, 5 seeds) instantly.")
+        st.caption(("About a minute without networks; on the free cloud server each network training takes ~15 s. "
+                    if n_fits else "About a minute on Streamlit Cloud. ") + "It runs on the server, so you can switch tabs, "
                    "change a setting or even close the page: the results are saved and waiting when you come back. "
                    "Re-running the same settings is instant.")
         heavy = runtime.where() == "cloud" and n_fits > runtime.HEAVY_RUN
@@ -613,14 +627,27 @@ if data is not None:
 # ---------------------------------------------------------------------------
 bt = st.session_state.bt
 with tab_results:
+    pre = meta.get("results")
+    pre_path = Path(__file__).resolve().parent / "data" / pre if pre else None
+    if pre_path is not None and pre_path.exists() and (bt is None or bt.get("key") != f"precomputed-{pre}"):
+        st.markdown("**Skip the wait:** this dataset comes with a heavy study computed ahead of time with "
+                    "`run_local.py`: every ML and network model run **both** ways (recursive and direct / "
+                    "multi-output), every network trained with **5 seeds**. About 60 network trainings, which would "
+                    "take the free cloud server roughly 20 minutes.")
+        if st.button("📂 Load the precomputed study (instant)", key="load_pre"):
+            try:
+                load_results_blob(pre_path.read_bytes(), f"precomputed-{pre}")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Couldn't load the precomputed study: {e}")
+        st.divider()
     if bt is None:
-        st.info("Run a back-test from the Models tab.")
+        st.info("Run a back-test from the Models tab, or load a results file (sidebar).")
     else:
         res, rcfg = bt["result"], bt["cfg"]
         src = bt.get("source")
         if src:
-            st.info(f"Results loaded from a file computed on "
-                    f"{'your computer' if src.get('computed_on') == 'local' else src.get('computed_on') or 'another machine'} "
+            st.info(f"Results loaded from a file computed on {where_computed(src)} "
                     f"({src.get('machine', {}).get('platform', '?')}) on {src.get('created', '?')[:10]}, "
                     f"dataset: {src.get('dataset') or '?'}.")
             if data is not None and src.get("data_fingerprint") != data_fingerprint(data.df):

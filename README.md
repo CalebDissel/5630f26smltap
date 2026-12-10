@@ -156,6 +156,9 @@ Many seeds × both strategies can take several minutes on the free cloud server.
 3. Upload the `results.zip` it writes in the deployed app: **sidebar → Load back-test results**. The
    leaderboard, seed statistics, charts and diagnostics all appear, and the Forecast tab can still refit.
 
+The showcase dataset ships with one such file (`data/showcase_results_both_5seeds.zip`: both strategies,
+5 seeds per network, about 60 network trainings), loadable in one click from the Back-test results tab.
+
 The file is JSON + Parquet only (nothing in it is executed), so loading an uploaded file is safe. Any back-test
 run in the app can also be saved the same way from the Back-test results tab.
 

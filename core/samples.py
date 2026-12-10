@@ -17,6 +17,9 @@ SAMPLES = {
         "date_col": "month", "target_col": "questions", "id_col": "site",
         "events": {"ChatGPT released": "2022-11-30"},
         "focus": "Mathematics",   # series the per-series views open on
+        # a heavy study computed ahead of time with run_local.py (both strategies, 5 seeds per network),
+        # so it can be seen without waiting ~20 minutes for the free cloud server to train 60 networks
+        "results": "showcase_results_both_5seeds.zip",
         # settings applied when this dataset is first loaded (the app's defaults otherwise)
         "defaults": {"transform": "log", "h": 12, "n_windows": 3,
                      "stats_models": ["seasonal_naive", "naive", "auto_arima", "auto_ets", "auto_theta", "mstl"],
